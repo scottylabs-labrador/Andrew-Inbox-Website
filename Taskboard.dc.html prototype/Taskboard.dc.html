@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#0c0c0e;color:#ececef;font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button,input,select,textarea{font-family:inherit;color:inherit}
+a{color:oklch(0.72 0.15 30);text-decoration:none}
+a:hover{color:oklch(0.8 0.12 30)}
+[data-wheel]::-webkit-scrollbar{display:none}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#26262c;border-radius:10px;border:3px solid #0c0c0e}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes donePulse{0%{box-shadow:0 0 0 0 oklch(0.72 0.15 150 / .55);transform:scale(1)}35%{transform:scale(1.03)}100%{box-shadow:0 0 0 12px oklch(0.72 0.15 150 / 0);transform:scale(1)}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#0c0c0e;color:#ececef;display:flex">
+
+<sc-if value="{{ showChrome }}" hint-placeholder-val="{{ true }}">
+<aside style="width:228px;flex-shrink:0;height:100vh;position:sticky;top:0;background:#0f0f12;border-right:1px solid #1d1d23;display:flex;flex-direction:column;padding:18px 12px 14px;gap:18px">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:0 6px">
+    <div style="display:flex;align-items:center;gap:9px">
+      <div style="width:18px;height:18px;border-radius:5px;background:oklch(0.47 0.17 25);display:grid;place-items:center"><div style="width:6px;height:6px;border-radius:2px;background:#0f0f12"></div></div>
+      <div style="font-weight:600;font-size:15px;letter-spacing:-0.01em">Taskboard</div>
+    </div>
+    <sc-if value="{{ streakOn }}" hint-placeholder-val="{{ true }}">
+    <div title="Daily streak" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:oklch(0.8 0.14 60);background:#1a1613;border:1px solid #3a2a1e;border-radius:999px;padding:3px 9px 3px 7px">
+      <div style="width:8px;height:8px;transform:rotate(45deg);border-radius:2px 50% 2px 50%;background:oklch(0.75 0.17 50)"></div>{{ streak }}
+    </div>
+    </sc-if>
+  </div>
+  <button onClick="{{ openQuick }}" style="display:flex;align-items:center;justify-content:space-between;background:oklch(0.47 0.17 25);border:0;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;color:#fff" style-hover="background:oklch(0.52 0.17 25)">
+    <span>+ Add task</span><span style="font-family:'Geist Mono';font-size:11px;font-weight:500;background:rgba(0,0,0,.22);border-radius:5px;padding:2px 6px">N</span>
+  </button>
+  <sc-if value="{{ xpOn }}" hint-placeholder-val="{{ true }}">
+  <div style="background:#141418;border:1px solid #222228;border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:600">Lv {{ level.n }} · {{ level.name }}</span><span style="color:#8d8d97;font-family:'Geist Mono'">{{ level.xpLabel }}</span></div>
+    <div style="height:5px;border-radius:5px;background:#24242a;overflow:hidden"><div style="height:100%;width:{{ level.pct }};background:oklch(0.72 0.15 30);border-radius:5px;transition:width .4s"></div></div>
+    <div style="font-size:11px;color:#6d6d77">{{ level.next }}</div>
+  </div>
+  </sc-if>
+  <nav style="display:flex;flex-direction:column;gap:2px">
+    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+      <button onClick="{{ n.onClick }}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:{{ n.bg }};color:{{ n.color }};border:0;border-radius:8px;padding:8px 10px;font-size:13.5px;font-weight:500;cursor:pointer;text-align:left" style-hover="background:#18181d">
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{ n.label }}</span><span style="flex-shrink:0;font-size:11px;color:{{ n.badgeColor }};font-family:'Geist Mono'">{{ n.badge }}</span>
+      </button>
+    </sc-for>
+  </nav>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px;font-size:11.5px;color:#7d7d87">
+      <div style="display:flex;align-items:center;gap:7px"><div style="width:7px;height:7px;border-radius:50%;background:{{ sync.dot }}"></div>{{ sync.label }}</div>
+      <button onClick="{{ syncNow }}" style="background:none;border:0;color:#b9b9c2;font-size:11.5px;cursor:pointer;padding:2px" style-hover="color:#fff">Sync now</button>
+    </div>
+  </div>
+</aside>
+</sc-if>
+
+<main style="flex:1;min-width:0;height:100vh;overflow:auto">
+
+<!-- HOME -->
+<sc-if value="{{ v.home }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="Home" style="max-width:1120px;margin:0 auto;padding:36px 32px 64px;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap">
+    <div><div style="font-size:13px;color:#8d8d97;font-weight:500">{{ td.date }}</div><div style="font-size:32px;font-weight:700;letter-spacing:-0.025em;margin-top:4px">{{ td.greet }}</div></div>
+    <button onClick="{{ goToday }}" style="background:oklch(0.47 0.17 25);border:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:600;cursor:pointer;color:#fff" style-hover="background:oklch(0.52 0.17 25)">{{ home.todayCta }} →</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px"><div style="font-size:12px;color:#8d8d97">Current streak</div><div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;margin-top:4px;color:oklch(0.8 0.14 60)">{{ streak }} days</div><div style="font-size:12px;color:#8d8d97">{{ prog.freezeLabel }}</div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px"><div style="font-size:12px;color:#8d8d97">Completed</div><div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;margin-top:4px">{{ home.total }}</div><div style="font-size:12px;color:#8d8d97">{{ home.totalSub }}</div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px"><div style="font-size:12px;color:#8d8d97">Longest run</div><div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;margin-top:4px">{{ home.best }}</div><div style="font-size:12px;color:#8d8d97">consecutive active days</div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px"><div style="font-size:12px;color:#8d8d97">Level</div><div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;margin-top:4px">{{ level.name }}</div><div style="font-size:12px;color:#8d8d97">{{ level.xpLabel }}</div></div>
+  </div>
+  <div style="background:#121215;border:1px solid #222228;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-size:16px;font-weight:600">{{ home.title }}</span><span style="font-size:12.5px;color:#8d8d97">{{ home.active }}</span></div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="display:flex;gap:4px;align-items:center;font-size:11px;color:#6d6d77">Less<div style="width:11px;height:11px;border-radius:3px;background:#1d1d22"></div><div style="width:11px;height:11px;border-radius:3px;background:oklch(0.42 0.08 150)"></div><div style="width:11px;height:11px;border-radius:3px;background:oklch(0.56 0.12 150)"></div><div style="width:11px;height:11px;border-radius:3px;background:oklch(0.72 0.15 150)"></div>More</div>
+      </div>
+    </div>
+    <sc-if value="{{ home.isYear }}" hint-placeholder-val="{{ true }}">
+    <div style="overflow-x:auto">
+      <div style="min-width:780px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:grid;grid-template-columns:26px repeat(52,minmax(0,1fr));gap:3px;font-size:10.5px;color:#6d6d77"><span></span><sc-for list="{{ home.weeks }}" as="w" hint-placeholder-count="52"><span style="white-space:nowrap;overflow:visible">{{ w.label }}</span></sc-for></div>
+        <div style="display:grid;grid-template-columns:26px repeat(52,minmax(0,1fr));gap:3px">
+          <div style="display:grid;grid-template-rows:repeat(7,1fr);gap:3px;font-size:9.5px;color:#6d6d77;align-items:center"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>
+          <sc-for list="{{ home.weeks }}" as="w" hint-placeholder-count="52"><div style="display:grid;grid-template-rows:repeat(7,auto);gap:3px"><sc-for list="{{ w.days }}" as="hd"><div title="{{ hd.tip }}" style="aspect-ratio:1;border-radius:3px;background:{{ hd.bg }};outline:{{ hd.outline }};outline-offset:1px"></div></sc-for></div></sc-for>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+  </div>
+  <sc-if value="{{ xpOn }}" hint-placeholder-val="{{ true }}">
+  <div style="display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:12px">
+    <div style="background:linear-gradient(160deg,#1a1416,#121215 60%);border:1px solid #2c2226;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px">
+      <div style="font-size:12px;letter-spacing:.08em;color:#c9a3a6;font-weight:600">WEEKLY RECAP</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <sc-for list="{{ prog.recap }}" as="r"><div><div style="font-size:22px;font-weight:700;letter-spacing:-0.02em">{{ r.v }}</div><div style="font-size:11.5px;color:#8d8d97">{{ r.l }}</div></div></sc-for>
+      </div>
+    </div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:14px;font-weight:600">Badges</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
+        <sc-for list="{{ prog.badges }}" as="b">
+          <div style="border:1px solid {{ b.border }};background:{{ b.bg }};border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;opacity:{{ b.op }}">
+            <div style="width:26px;height:26px;border-radius:8px;transform:rotate(45deg);background:{{ b.gem }};display:grid;place-items:center"><div style="width:8px;height:8px;border-radius:2px;background:rgba(0,0,0,.35)"></div></div>
+            <div style="font-size:12.5px;font-weight:600;line-height:1.3">{{ b.name }}</div>
+            <div style="font-size:11px;color:#8d8d97">{{ b.sub }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- CALENDAR -->
+<sc-if value="{{ v.calendar }}">
+<div data-screen-label="Calendar" style="display:flex;flex-direction:column;min-height:100%">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 28px 20px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:18px">
+      <div style="display:flex;gap:6px">
+        <button onClick="{{ calPrev }}" style="width:32px;height:32px;border-radius:8px;background:#151519;border:1px solid #26262c;cursor:pointer;font-size:16px;color:#c9c9d1" style-hover="background:#1d1d22">‹</button>
+        <button onClick="{{ calNext }}" style="width:32px;height:32px;border-radius:8px;background:#151519;border:1px solid #26262c;cursor:pointer;font-size:16px;color:#c9c9d1" style-hover="background:#1d1d22">›</button>
+      </div>
+      <div>
+        <div style="font-size:30px;font-weight:700;letter-spacing:-0.025em;line-height:1.1">{{ cal.title }}</div>
+        <div style="font-size:13px;color:#8d8d97;margin-top:3px">{{ cal.sub }}</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onClick="{{ calToday }}" style="background:#151519;border:1px solid #26262c;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;color:#c9c9d1" style-hover="background:#1d1d22">Today</button>
+      <div style="display:flex;background:#151519;border:1px solid #26262c;border-radius:9px;padding:3px;gap:2px">
+        <sc-for list="{{ calModes }}" as="m" hint-placeholder-count="3">
+          <button onClick="{{ m.onClick }}" style="background:{{ m.bg }};color:{{ m.color }};border:0;border-radius:6px;padding:6px 14px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s">{{ m.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ cal.isWeek }}" hint-placeholder-val="{{ true }}">
+  <div style="padding:0 28px 28px;flex:1;display:flex;overflow-x:auto">
+    <div style="flex:1;min-width:860px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:{{ cal.rows }};column-gap:8px">
+      <sc-for list="{{ cal.cols }}" as="c" hint-placeholder-count="7">
+        <div onDragOver="{{ c.onDragOver }}" onDrop="{{ c.onDrop }}" style="grid-column:{{ c.gc }};grid-row:1 / -1;background:{{ c.bg }};border:1px solid {{ c.border }};border-radius:12px"></div>
+      </sc-for>
+      <sc-for list="{{ cal.cols }}" as="c" hint-placeholder-count="7">
+        <div onDragOver="{{ c.onDragOver }}" onDrop="{{ c.onDrop }}" style="grid-column:{{ c.gc }};grid-row:1;padding:14px 14px 10px;display:flex;align-items:flex-start;justify-content:space-between;position:relative">
+          <div>
+            <div style="font-size:11px;letter-spacing:0.08em;color:{{ c.dowColor }};font-weight:600">{{ c.dow }}</div>
+            <div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;line-height:1.15;color:{{ c.numColor }}">{{ c.num }}</div>
+          </div>
+          <button onClick="{{ c.onAdd }}" title="Add task" style="width:24px;height:24px;border-radius:6px;background:transparent;border:1px solid transparent;color:#5e5e68;cursor:pointer;font-size:15px;line-height:1" style-hover="background:#202026;color:#ececef;border-color:#2e2e36">+</button>
+        </div>
+      </sc-for>
+      <sc-for list="{{ cal.bars }}" as="b" hint-placeholder-count="2">
+        <div draggable="true" onDragStart="{{ b.onDragStart }}" onClick="{{ b.onOpen }}" style="grid-column:{{ b.gc }};grid-row:{{ b.gr }};margin:0 6px 6px;position:relative;z-index:1;background:{{ b.bg }};border:1px solid {{ b.border }};border-left:3px solid {{ b.color }};border-radius:8px;padding:7px 22px 7px 10px;overflow:hidden;cursor:grab;display:flex;align-items:center;gap:10px;min-width:0" style-hover="filter:brightness(1.15)">
+          <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:60px;flex:1 1 auto">{{ b.title }}</div>
+          <sc-if value="{{ b.wide }}"><div style="font-family:'Geist Mono';font-size:11px;color:#a9a9b3;flex-shrink:0">{{ b.course }}</div></sc-if>
+          <div style="display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0">
+            <sc-if value="{{ b.wide }}"><div style="width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden"><div style="height:100%;width:{{ b.pct }};background:{{ b.color }}"></div></div></sc-if>
+            <span style="font-size:11px;color:#c9c9d1;font-family:'Geist Mono'">{{ b.prog }}</span>
+            <sc-if value="{{ b.overdue }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.72 0.17 25);background:oklch(0.66 0.19 25 / .14);border-radius:4px;padding:1px 5px;white-space:nowrap">Overdue</span></sc-if>
+          </div>
+          <sc-if value="{{ b.narrow }}"><div style="position:absolute;left:0;bottom:0;height:3px;width:{{ b.pct }};background:{{ b.color }}"></div></sc-if>
+          <div draggable="true" onDragStart="{{ b.onExtendStart }}" title="Drag to extend" style="position:absolute;right:0;top:0;bottom:0;width:14px;cursor:ew-resize;display:grid;place-items:center">
+            <div style="width:3px;height:14px;border-radius:3px;background:rgba(255,255,255,.28)"></div>
+          </div>
+        </div>
+      </sc-for>
+      <sc-for list="{{ cal.cols }}" as="c" hint-placeholder-count="7">
+        <div onDragOver="{{ c.onDragOver }}" onDrop="{{ c.onDrop }}" style="grid-column:{{ c.gc }};grid-row:{{ c.cardRow }};padding:4px 8px 12px;display:flex;flex-direction:column;gap:8px;min-height:240px">
+          <sc-for list="{{ c.cards }}" as="k" hint-placeholder-count="2">
+            <div draggable="true" onDragStart="{{ k.onDragStart }}" onClick="{{ k.onOpen }}" style="background:{{ k.cardBg }};border:1px solid {{ k.cardBorder }};border-left:3px solid {{ k.edge }};border-radius:8px;padding:9px 10px 8px;cursor:grab;display:flex;flex-direction:column;gap:8px;transition:background .25s,border-color .25s;animation:{{ k.cardAnim }}" style-hover="filter:brightness(1.12)">
+              <div style="display:flex;gap:8px;align-items:flex-start">
+                <button onClick="{{ k.onToggle }}" style="flex-shrink:0;width:16px;height:16px;margin-top:1px;border-radius:5px;border:1.5px solid {{ k.checkBorder }};background:{{ k.checkBg }};color:#0c0c0e;font-size:11px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0" style-hover="border-color:oklch(0.72 0.15 150)">{{ k.checkMark }}</button>
+                <div style="font-size:13px;font-weight:600;line-height:1.3;color:{{ k.titleColor }};text-wrap:pretty">{{ k.title }}</div>
+              </div>
+              <sc-if value="{{ k.hasFlags }}">
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <sc-if value="{{ k.isExam }}"><span style="font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:oklch(0.5 0.19 25);border-radius:4px;padding:2px 6px;white-space:nowrap">EXAM</span></sc-if>
+                  <sc-if value="{{ k.overdue }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.72 0.17 25);background:oklch(0.66 0.19 25 / .14);border-radius:4px;padding:2px 6px;white-space:nowrap">Overdue</span></sc-if>
+                  <sc-if value="{{ k.slipped }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.82 0.14 75);background:oklch(0.8 0.14 75 / .12);border-radius:4px;padding:2px 6px;white-space:nowrap">{{ k.slipLabel }}</span></sc-if>
+                  <sc-if value="{{ k.dueChanged }}"><span style="font-size:10.5px;font-weight:600;color:#b9b9c2;background:#26262c;border-radius:4px;padding:2px 6px;white-space:nowrap">Due changed</span></sc-if>
+                </div>
+              </sc-if>
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;font-size:11px;color:#8d8d97"><span style="font-family:'Geist Mono';white-space:nowrap">{{ k.course }}</span><span style="white-space:nowrap">{{ k.source }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ cal.isDay }}">
+  <div style="padding:0 28px 32px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start">
+    <div onDragOver="{{ cal.dayCol.onDragOver }}" onDrop="{{ cal.dayCol.onDrop }}" style="background:{{ cal.dayCol.bg }};border:1px solid {{ cal.dayCol.border }};border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;min-height:420px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="font-size:12px;letter-spacing:.08em;color:#8d8d97;font-weight:600">SCHEDULED</div>
+        <button onClick="{{ cal.dayCol.onAdd }}" style="background:#1a1a1f;border:1px solid #2a2a31;border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer;color:#c9c9d1" style-hover="background:#222228">+ Add</button>
+      </div>
+      <sc-for list="{{ cal.dayBars }}" as="b">
+        <div onClick="{{ b.onOpen }}" style="background:{{ b.bg }};border:1px solid {{ b.border }};border-left:3px solid {{ b.color }};border-radius:10px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:14px" style-hover="filter:brightness(1.12)">
+          <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">{{ b.title }}</div><div style="font-size:12px;color:#a9a9b3;margin-top:3px">{{ b.span }}</div></div>
+          <div style="width:90px;height:5px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden"><div style="height:100%;width:{{ b.pct }};background:{{ b.color }}"></div></div>
+          <span style="font-family:'Geist Mono';font-size:12px;color:#a9a9b3">{{ b.prog }}</span>
+        </div>
+      </sc-for>
+      <sc-for list="{{ cal.dayCards }}" as="k">
+        <div draggable="true" onDragStart="{{ k.onDragStart }}" onClick="{{ k.onOpen }}" style="background:{{ k.cardBg }};border:1px solid {{ k.cardBorder }};border-left:3px solid {{ k.edge }};border-radius:10px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:background .25s;animation:{{ k.cardAnim }}" style-hover="filter:brightness(1.12)">
+          <button onClick="{{ k.onToggle }}" style="flex-shrink:0;width:20px;height:20px;border-radius:6px;border:1.5px solid {{ k.checkBorder }};background:{{ k.checkBg }};color:#0c0c0e;font-size:13px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0">{{ k.checkMark }}</button>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:15px;font-weight:600;color:{{ k.titleColor }}">{{ k.title }}</div>
+            <div style="display:flex;gap:10px;font-size:12px;color:#8d8d97;margin-top:4px;align-items:center;flex-wrap:wrap"><sc-if value="{{ k.isExam }}"><span style="font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:oklch(0.5 0.19 25);border-radius:4px;padding:2px 6px;white-space:nowrap">EXAM</span></sc-if><span style="font-family:'Geist Mono'">{{ k.course }}</span><span>{{ k.source }}</span><span>Due {{ k.dueLabel }}</span>
+              <sc-if value="{{ k.overdue }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.72 0.17 25);background:oklch(0.66 0.19 25 / .14);border-radius:4px;padding:2px 6px;white-space:nowrap">Overdue</span></sc-if>
+              <sc-if value="{{ k.slipped }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.82 0.14 75);background:oklch(0.8 0.14 75 / .12);border-radius:4px;padding:2px 6px;white-space:nowrap">{{ k.slipLabel }}</span></sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ cal.dayEmpty }}"><div style="color:#6d6d77;font-size:13px;padding:40px 0;text-align:center">Nothing scheduled. Drag a task here or add one.</div></sc-if>
+    </div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:12px;letter-spacing:.08em;color:#8d8d97;font-weight:600">DUE THIS DAY</div>
+      <sc-for list="{{ cal.dayDue }}" as="k">
+        <div onClick="{{ k.onOpen }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#18181c;border-left:3px solid {{ k.color }};cursor:pointer;opacity:{{ k.opacity }}" style-hover="background:#1e1e23">
+          <div style="flex:1;min-width:0;font-size:13px;font-weight:500">{{ k.title }}</div><span style="font-size:11px;color:#8d8d97">{{ k.schedLabel }}</span>
+        </div>
+      </sc-for>
+      <sc-if value="{{ cal.dayDueEmpty }}"><div style="font-size:13px;color:#6d6d77">No deadlines.</div></sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ cal.isMonth }}">
+  <div style="padding:0 28px 28px;overflow-x:auto">
+    <div style="min-width:820px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+      <sc-for list="{{ dowList }}" as="d" hint-placeholder-count="7"><div style="font-size:11px;letter-spacing:.08em;color:#6d6d77;font-weight:600;padding:0 8px 4px">{{ d }}</div></sc-for>
+      <sc-for list="{{ cal.cells }}" as="c" hint-placeholder-count="35">
+        <div onClick="{{ c.onClick }}" style="min-height:118px;background:{{ c.bg }};border:1px solid {{ c.border }};border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;cursor:pointer;opacity:{{ c.op }}" style-hover="border-color:#34343c">
+          <div style="font-size:14px;font-weight:700;color:{{ c.numColor }};margin-bottom:2px">{{ c.num }}</div>
+          <sc-for list="{{ c.chips }}" as="ch">
+            <div style="font-size:11px;font-weight:{{ ch.fw }};padding:3px 6px;border-radius:5px;background:{{ ch.bg }};color:{{ ch.fg }};border-left:2px solid {{ ch.color }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:{{ ch.op }};text-decoration:{{ ch.strike }}">{{ ch.title }}</div>
+          </sc-for>
+          <sc-if value="{{ c.hasMore }}"><div style="font-size:11px;color:#8d8d97;padding-left:6px">{{ c.more }}</div></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- TODAY -->
+<sc-if value="{{ v.today }}">
+<div data-screen-label="Today" style="max-width:720px;margin:0 auto;padding:44px 32px 64px;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div>
+      <div style="font-size:13px;color:#8d8d97;font-weight:500">{{ td.date }}</div>
+      <div style="font-size:34px;font-weight:700;letter-spacing:-0.03em;margin-top:4px">{{ td.headline }}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="flex:1;height:6px;border-radius:6px;background:#1d1d22;overflow:hidden"><div style="height:100%;width:{{ td.pctW }};background:oklch(0.72 0.15 150);border-radius:6px;transition:width .5s cubic-bezier(.3,1.4,.5,1)"></div></div>
+      <span style="font-size:12.5px;color:#8d8d97;white-space:nowrap">{{ td.ringLabel }}</span>
+    </div>
+  </div>
+  <sc-if value="{{ td.allDone }}">
+    <div style="background:#111a14;border:1px solid oklch(0.45 0.08 150);border-radius:16px;padding:44px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;animation:rise .35s ease">
+      <div style="width:56px;height:56px;border-radius:50%;background:oklch(0.72 0.15 150);display:grid;place-items:center;color:#0c0c0e;font-size:28px;font-weight:700;animation:pop .5s ease">✓</div>
+      <div style="font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-top:6px">Day cleared.</div>
+      <div style="font-size:14px;color:#a9c2ad">{{ td.doneSub }}</div>
+      <button onClick="{{ goCalendar }}" style="margin-top:10px;background:#1a1a1f;border:1px solid #2a2a31;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;color:#d8d8de" style-hover="background:#222228">Look ahead at tomorrow</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ td.hasRows }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <sc-for list="{{ td.rows }}" as="k" hint-placeholder-count="5">
+      <div style="display:flex;align-items:center;gap:14px;padding:13px 14px 13px 16px;border-radius:12px;background:{{ k.rowBg }};border:1px solid {{ k.rowBorder }};transition:background .3s,border-color .3s;animation:{{ k.cardAnim }}">
+        <button onClick="{{ k.onToggle }}" style="flex-shrink:0;width:24px;height:24px;border-radius:8px;border:2px solid {{ k.checkBorder }};background:{{ k.checkBg }};color:#0c0c0e;font-size:14px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0;animation:{{ k.anim }};transition:background .15s,border-color .15s" style-hover="border-color:oklch(0.72 0.15 150)">{{ k.checkMark }}</button>
+        <div onClick="{{ k.onOpen }}" style="flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:10px">
+          <div style="width:8px;height:8px;border-radius:50%;background:{{ k.edge }};flex-shrink:0"></div>
+          <div style="font-size:15px;font-weight:500;color:{{ k.titleColor }};min-width:0;text-wrap:pretty">{{ k.title }}</div>
+        </div>
+        <span style="font-size:12px;color:{{ k.tagColor }};font-weight:{{ k.tagW }};white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis">{{ k.tag }}</span>
+        <sc-if value="{{ k.canPush }}"><button onClick="{{ k.onMoveTomorrow }}" title="Push to tomorrow" style="flex-shrink:0;width:28px;height:28px;border-radius:7px;background:transparent;border:1px solid transparent;color:#55555e;cursor:pointer;font-size:14px;padding:0" style-hover="color:#ececef;border-color:#2e2e36">→</button></sc-if>
+      </div>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ALL TASKS -->
+<sc-if value="{{ v.all }}">
+<div data-screen-label="All Tasks" style="padding:28px 28px 64px;display:flex;flex-direction:column;gap:18px;max-width:1240px;margin:0 auto">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div><div style="font-size:30px;font-weight:700;letter-spacing:-0.025em">All Tasks</div><div style="font-size:13px;color:#8d8d97;margin-top:3px">{{ all.count }}</div></div>
+    <div style="display:flex;background:#151519;border:1px solid #26262c;border-radius:9px;padding:3px;gap:2px">
+      <sc-for list="{{ all.modes }}" as="m"><button onClick="{{ m.onClick }}" style="background:{{ m.bg }};color:{{ m.color }};border:0;border-radius:6px;padding:6px 14px;font-size:13px;font-weight:500;cursor:pointer">{{ m.label }}</button></sc-for>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+    <div style="background:{{ prog.bannerBg }};border:1px solid {{ prog.bannerBorder }};border-radius:12px;padding:14px 16px"><div style="font-size:12px;color:#a9a9b3">Status</div><div style="font-size:18px;font-weight:700;margin-top:4px;color:{{ prog.bannerColor }}">{{ prog.bannerTitle }}</div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:14px 16px"><div style="font-size:12px;color:#a9a9b3">This week</div><div style="font-size:18px;font-weight:700;margin-top:4px">{{ prog.weekPct }} complete</div><div style="height:4px;border-radius:4px;background:#24242a;margin-top:10px;overflow:hidden"><div style="height:100%;width:{{ prog.weekPct }};background:oklch(0.72 0.15 150)"></div></div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:14px 16px"><div style="font-size:12px;color:#a9a9b3">Overdue</div><div style="font-size:18px;font-weight:700;margin-top:4px;color:{{ prog.odColor }}">{{ prog.odCount }}</div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:14px 16px"><div style="font-size:12px;color:#a9a9b3">Slipped</div><div style="font-size:18px;font-weight:700;margin-top:4px;color:oklch(0.82 0.14 75)">{{ prog.slCount }}</div></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input value="{{ search }}" onInput="{{ onSearch }}" placeholder="Search tasks…" style="flex:1;min-width:220px;background:#121215;border:1px solid #26262c;border-radius:9px;padding:9px 12px;font-size:13.5px;outline:none" style-focus="border-color:#44444e">
+    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#8d8d97">Group
+      <select onChange="{{ onGroup }}" value="{{ groupBy }}" style="background:#151519;border:1px solid #26262c;border-radius:8px;padding:7px 8px;font-size:13px"><option value="due">Due date</option><option value="course">Course</option><option value="source">Source</option><option value="status">Status</option></select>
+    </div>
+    <div style="display:flex;background:#151519;border:1px solid #26262c;border-radius:9px;padding:3px;gap:2px">
+      <sc-for list="{{ all.statusF }}" as="m"><button onClick="{{ m.onClick }}" style="background:{{ m.bg }};color:{{ m.color }};border:0;border-radius:6px;padding:5px 11px;font-size:12.5px;font-weight:500;cursor:pointer">{{ m.label }}</button></sc-for>
+    </div>
+    <button onClick="{{ toggleMultiOnly }}" style="background:{{ all.multiBg }};border:1px solid {{ all.multiBorder }};border-radius:8px;padding:7px 11px;font-size:12.5px;cursor:pointer;color:#d8d8de">Multi-day only</button>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <sc-for list="{{ all.courseF }}" as="f"><button onClick="{{ f.onClick }}" style="display:flex;align-items:center;gap:7px;background:{{ f.bg }};border:1px solid {{ f.border }};border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;color:#d8d8de;font-family:'Geist Mono'"><span style="width:7px;height:7px;border-radius:50%;background:{{ f.color }}"></span>{{ f.label }}</button></sc-for>
+  </div>
+
+  <sc-if value="{{ all.hasSel }}">
+    <div style="position:sticky;top:12px;z-index:5;display:flex;align-items:center;gap:10px;background:#1d1d22;border:1px solid #34343c;border-radius:10px;padding:8px 10px 8px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4)">
+      <span style="font-size:13px;font-weight:600">{{ all.selLabel }}</span>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        <button onClick="{{ bulkTomorrow }}" style="background:#26262c;border:0;border-radius:7px;padding:6px 11px;font-size:12.5px;cursor:pointer">Move to tomorrow</button>
+        <button onClick="{{ bulkDone }}" style="background:oklch(0.72 0.15 150);color:#0c0c0e;border:0;border-radius:7px;padding:6px 11px;font-size:12.5px;font-weight:600;cursor:pointer">Mark done</button>
+        <button onClick="{{ bulkDelete }}" style="background:transparent;border:1px solid #2a2a31;border-radius:8px;padding:7px 11px;font-size:12.5px;cursor:pointer;color:oklch(0.72 0.17 25);padding:6px 11px;border-radius:7px">Delete</button>
+        <button onClick="{{ bulkClear }}" style="background:transparent;border:0;border-radius:7px;padding:6px 9px;font-size:12.5px;cursor:pointer;color:#8d8d97">Clear</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ all.isList }}" hint-placeholder-val="{{ true }}">
+    <sc-for list="{{ all.groups }}" as="g" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;gap:8px;align-items:center;padding:6px 4px 2px"><span style="font-size:13px;font-weight:600">{{ g.title }}</span><span style="font-size:12px;color:#6d6d77;font-family:'Geist Mono'">{{ g.count }}</span></div>
+        <div style="background:#121215;border:1px solid #222228;border-radius:12px;overflow:hidden">
+          <sc-for list="{{ g.rows }}" as="k">
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #1c1c21;opacity:{{ k.opacity }}" style-hover="background:#16161a">
+              <button onClick="{{ k.onSelect }}" title="Select" style="flex-shrink:0;width:15px;height:15px;border-radius:4px;border:1.5px solid {{ k.selBorder }};background:{{ k.selBg }};cursor:pointer;padding:0"></button>
+              <button onClick="{{ k.onToggle }}" style="flex-shrink:0;width:18px;height:18px;border-radius:50%;border:1.5px solid {{ k.checkBorder }};background:{{ k.checkBg }};color:#0c0c0e;font-size:11px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0">{{ k.checkMark }}</button>
+              <div style="width:3px;height:22px;border-radius:3px;background:{{ k.color }}"></div>
+              <div onClick="{{ k.onOpen }}" style="flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span style="font-size:14px;font-weight:500;color:{{ k.titleColor }}">{{ k.title }}</span>
+                <sc-if value="{{ k.multi }}"><span style="font-size:10.5px;color:#a9a9b3;background:#22222a;border-radius:4px;padding:2px 6px;white-space:nowrap">{{ k.stageLabel }}</span></sc-if>
+                <sc-if value="{{ k.overdue }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.72 0.17 25);background:oklch(0.66 0.19 25 / .14);border-radius:4px;padding:2px 6px;white-space:nowrap">Overdue</span></sc-if>
+                <sc-if value="{{ k.slipped }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.82 0.14 75);background:oklch(0.8 0.14 75 / .12);border-radius:4px;padding:2px 6px;white-space:nowrap">{{ k.slipLabel }}</span></sc-if>
+              </div>
+              <span style="font-family:'Geist Mono';font-size:12px;color:#8d8d97;width:58px">{{ k.course }}</span>
+              <span style="font-size:12px;color:#8d8d97;width:82px">{{ k.source }}</span>
+              <span style="font-size:12px;color:{{ k.dueColor }};width:120px;text-align:right;white-space:nowrap">{{ k.dueText }}</span>
+              <button onClick="{{ k.onDelete }}" title="Delete task" style="flex-shrink:0;width:26px;height:26px;border-radius:7px;background:transparent;border:1px solid transparent;color:#4a4a54;cursor:pointer;font-size:15px;padding:0" style-hover="color:oklch(0.72 0.17 25);border-color:#2e2e36">×</button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ all.isTable }}">
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;overflow:auto">
+      <div style="min-width:860px">
+        <div style="display:grid;grid-template-columns:36px minmax(220px,2fr) 90px 100px 120px 120px 110px minmax(120px,1fr);font-size:11px;letter-spacing:.06em;color:#6d6d77;font-weight:600;padding:10px 12px;border-bottom:1px solid #222228"><span></span><span>TITLE</span><span>COURSE</span><span>SOURCE</span><span>DUE</span><span>SCHEDULED</span><span>STATUS</span><span>FLAGS</span></div>
+        <sc-for list="{{ all.flat }}" as="k">
+          <div style="display:grid;grid-template-columns:36px minmax(220px,2fr) 90px 100px 120px 120px 110px minmax(120px,1fr);align-items:center;font-size:13px;padding:9px 12px;border-top:1px solid #1a1a1f;opacity:{{ k.opacity }}" style-hover="background:#16161a">
+            <button onClick="{{ k.onSelect }}" style="width:15px;height:15px;border-radius:4px;border:1.5px solid {{ k.selBorder }};background:{{ k.selBg }};cursor:pointer;padding:0"></button>
+            <span onClick="{{ k.onOpen }}" style="display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:500;min-width:0"><span style="width:3px;height:16px;border-radius:3px;background:{{ k.color }};flex-shrink:0"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:{{ k.strike }}">{{ k.title }}</span></span>
+            <span style="font-family:'Geist Mono';font-size:12px;color:#a9a9b3">{{ k.course }}</span>
+            <span style="color:#a9a9b3">{{ k.source }}</span>
+            <span style="color:{{ k.dueColor }}">{{ k.dueText }}</span>
+            <span style="color:#a9a9b3">{{ k.schedLabel }}</span>
+            <span style="color:#a9a9b3">{{ k.stageLabel }}</span>
+            <span style="display:flex;gap:5px">
+              <sc-if value="{{ k.overdue }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.72 0.17 25);background:oklch(0.66 0.19 25 / .14);border-radius:4px;padding:2px 6px;white-space:nowrap">Overdue</span></sc-if>
+              <sc-if value="{{ k.slipped }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.82 0.14 75);background:oklch(0.8 0.14 75 / .12);border-radius:4px;padding:2px 6px;white-space:nowrap">{{ k.slipLabel }}</span></sc-if>
+            </span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ all.empty }}"><div style="text-align:center;color:#6d6d77;font-size:14px;padding:48px 0">No tasks match these filters.</div></sc-if>
+</div>
+</sc-if>
+
+<!-- TASK PAGE -->
+<sc-if value="{{ v.task }}">
+<div data-screen-label="Task Page" style="max-width:1080px;margin:0 auto;padding:24px 32px 64px;display:flex;flex-direction:column;gap:22px">
+  <button onClick="{{ goBack }}" style="align-self:flex-start;background:none;border:0;color:#8d8d97;font-size:13px;cursor:pointer;padding:4px 0" style-hover="color:#ececef">← Back to {{ tp.backLabel }}</button>
+  <div style="display:flex;gap:14px;align-items:flex-start">
+    <div style="width:4px;align-self:stretch;border-radius:4px;background:{{ tp.color }}"></div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;gap:10px;align-items:center;font-size:12px;color:#8d8d97"><span style="font-family:'Geist Mono'">{{ tp.course }}</span><span>·</span><span>{{ tp.source }}</span><span>·</span><span>Multi-day</span></div>
+      <div style="font-size:30px;font-weight:700;letter-spacing:-0.025em;margin-top:6px;text-wrap:pretty">{{ tp.title }}</div>
+    </div>
+    <button onClick="{{ tp.onDelete }}" title="Delete task" style="background:transparent;border:1px solid #2a2a31;border-radius:8px;padding:7px 11px;font-size:12.5px;cursor:pointer;color:oklch(0.72 0.17 25);padding:8px 12px;font-size:13px">Delete</button>
+    <sc-if value="{{ tp.hasLink }}"><a href="#" style="font-size:13px;background:#18181c;border:1px solid #2a2a31;border-radius:8px;padding:8px 12px;color:#d8d8de">Open in {{ tp.source }} ↗</a></sc-if>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+    <div style="background:#121215;border:1px solid #222228;border-radius:10px;padding:12px 14px"><div style="font-size:11.5px;color:#8d8d97">Due</div><div style="font-size:15px;font-weight:600;margin-top:4px;color:{{ tp.dueColor }}">{{ tp.due }}</div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:10px;padding:12px 14px"><div style="font-size:11.5px;color:#8d8d97">Scheduled</div><div style="font-size:15px;font-weight:600;margin-top:4px">{{ tp.range }}</div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:10px;padding:12px 14px"><div style="font-size:11.5px;color:#8d8d97">Progress</div><div style="display:flex;align-items:center;gap:8px;margin-top:8px"><div style="flex:1;height:5px;border-radius:5px;background:#24242a;overflow:hidden"><div style="height:100%;width:{{ tp.pct }};background:{{ tp.color }};transition:width .3s"></div></div><span style="font-family:'Geist Mono';font-size:12px">{{ tp.prog }}</span></div></div>
+    <div style="background:{{ tp.trackBg }};border:1px solid {{ tp.trackBorder }};border-radius:10px;padding:12px 14px"><div style="font-size:11.5px;color:#8d8d97">Pace</div><div style="font-size:15px;font-weight:600;margin-top:4px;color:{{ tp.trackColor }}">{{ tp.track }}</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:15px;font-weight:600">Subtasks <span style="font-size:12px;color:#6d6d77;font-weight:400">Drag cards between columns · rename or add columns</span></div>
+        <div style="display:flex;background:#151519;border:1px solid #26262c;border-radius:8px;padding:2px;gap:2px">
+          <sc-for list="{{ tp.subModes }}" as="m"><button onClick="{{ m.onClick }}" style="background:{{ m.bg }};color:{{ m.color }};border:0;border-radius:6px;padding:5px 12px;font-size:12.5px;font-weight:500;cursor:pointer">{{ m.label }}</button></sc-for>
+        </div>
+      </div>
+      <sc-if value="{{ tp.isList }}">
+        <div style="background:#121215;border:1px solid #222228;border-radius:12px;overflow:hidden">
+          <sc-for list="{{ tp.subs }}" as="s">
+            <div draggable="true" onDragStart="{{ s.onDragStart }}" onDragOver="{{ s.onDragOver }}" onDrop="{{ s.onDrop }}" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #1c1c21" style-hover="background:#16161a">
+              <span style="color:#45454e;cursor:grab;font-size:12px;letter-spacing:-2px">⋮⋮</span>
+              <button onClick="{{ s.onToggle }}" style="flex-shrink:0;width:20px;height:20px;border-radius:6px;border:2px solid {{ s.border }};background:{{ s.bg }};color:#0c0c0e;font-size:12px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0">{{ s.mark }}</button>
+              <span style="flex:1;font-size:14px;text-decoration:{{ s.strike }};color:{{ s.color }}">{{ s.t }}</span>
+              <sc-if value="{{ s.late }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.82 0.14 75);background:oklch(0.8 0.14 75 / .12);border-radius:4px;padding:2px 6px;white-space:nowrap">Behind</span></sc-if>
+              <select onChange="{{ s.onDay }}" value="{{ s.day }}" style="background:#18181c;border:1px solid #2a2a31;border-radius:7px;padding:4px 6px;font-size:12px;color:#c9c9d1">
+                <sc-for list="{{ tp.dayOpts }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+              </select>
+              <button onClick="{{ s.onDelete }}" title="Remove" style="background:none;border:0;color:#55555e;cursor:pointer;font-size:14px" style-hover="color:#ececef">×</button>
+            </div>
+          </sc-for>
+          <div style="display:flex;gap:8px;padding:10px 14px;border-top:1px solid #1c1c21">
+            <input value="{{ newSub }}" onInput="{{ onNewSub }}" onKeyDown="{{ onNewSubKey }}" placeholder="Add a subtask and press Enter" style="flex:1;background:transparent;border:0;outline:none;font-size:14px;color:#ececef">
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ tp.isBoard }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;align-items:flex-start">
+          <sc-for list="{{ tp.subCols }}" as="c" hint-placeholder-count="4">
+            <div onDragOver="{{ c.onDragOver }}" onDrop="{{ c.onDrop }}" style="flex:1 0 210px;max-width:300px;background:#111114;border:1px solid #1e1e23;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:300px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:8px;height:8px;border-radius:50%;background:{{ c.dot }};flex-shrink:0;margin-left:4px"></div>
+                <input value="{{ c.title }}" onInput="{{ c.onRename }}" title="Rename column" style="flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 5px;font-size:13px;font-weight:600;outline:none;color:#ececef" style-hover="border-color:#26262c" style-focus="border-color:#3a3a42;background:#18181c">
+                <span style="font-size:12px;color:#6d6d77;font-family:'Geist Mono'">{{ c.count }}</span><span title="How much a card in this column counts toward progress" style="font-size:10.5px;color:#8d8d97;background:#1a1a1f;border-radius:4px;padding:1px 5px;font-family:'Geist Mono'">{{ c.weight }}</span>
+                <sc-if value="{{ c.canDelete }}"><button onClick="{{ c.onDelete }}" title="Delete empty column" style="background:none;border:0;color:#55555e;cursor:pointer;font-size:14px;padding:0 2px" style-hover="color:#ececef">×</button></sc-if>
+              </div>
+              <sc-for list="{{ c.items }}" as="s">
+                <div draggable="true" onDragStart="{{ s.onBoardDrag }}" style="background:{{ s.cardBg }};border:1px solid {{ s.cardBorder }};border-left:3px solid {{ s.edge }};border-radius:8px;padding:10px;cursor:grab;font-size:13px;display:flex;flex-direction:column;gap:6px;transition:background .25s" style-hover="filter:brightness(1.12)">
+                  <span style="font-weight:500;color:{{ s.titleColor }}">{{ s.t }}</span>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-size:11px;color:#8d8d97">{{ s.dayLabel }}</span><sc-if value="{{ s.late }}"><span style="font-size:10.5px;font-weight:600;color:oklch(0.82 0.14 75);background:oklch(0.8 0.14 75 / .12);border-radius:4px;padding:2px 6px;white-space:nowrap">Behind</span></sc-if></div>
+                </div>
+              </sc-for>
+              <input value="{{ c.draft }}" onInput="{{ c.onDraft }}" onKeyDown="{{ c.onDraftKey }}" placeholder="+ Add a card" style="background:transparent;border:1px dashed #26262c;border-radius:8px;padding:8px 10px;font-size:12.5px;outline:none;color:#ececef" style-focus="border-color:#3a3a42;border-style:solid">
+            </div>
+          </sc-for>
+          <button onClick="{{ tp.addCol }}" style="flex:0 0 150px;height:44px;border:1px dashed #2e2e36;background:transparent;border-radius:12px;color:#8d8d97;cursor:pointer;font-size:13px" style-hover="color:#ececef;border-color:#44444e">+ Add column</button>
+        </div>
+      </sc-if>
+      <div style="font-size:15px;font-weight:600;margin-top:10px">Notes</div>
+      <textarea value="{{ tp.notes }}" onInput="{{ tp.onNotes }}" placeholder="Notes, links, anything useful…" style="min-height:120px;background:#121215;border:1px solid #222228;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;resize:vertical;outline:none" style-focus="border-color:#3a3a42"></textarea>
+    </div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:12px;letter-spacing:.08em;color:#8d8d97;font-weight:600">ACTIVITY</div>
+      <sc-for list="{{ tp.log }}" as="l">
+        <div style="display:flex;gap:10px;font-size:12.5px;color:#b9b9c2;line-height:1.4"><div style="width:6px;height:6px;border-radius:50%;background:#3a3a42;margin-top:6px;flex-shrink:0"></div>{{ l.t }}</div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- FOCUS -->
+<sc-if value="{{ v.focus }}">
+<div data-screen-label="Focus" style="min-height:100vh;display:flex;flex-direction:column">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 28px">
+    <button onClick="{{ exitFocus }}" style="display:flex;align-items:center;gap:8px;background:#151519;border:1px solid #26262c;border-radius:8px;padding:7px 13px;font-size:13px;cursor:pointer;color:#c9c9d1" style-hover="background:#1d1d22;color:#fff">← Exit focus</button>
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6d6d77"><div style="width:7px;height:7px;border-radius:50%;background:oklch(0.72 0.15 30)"></div>Focus</div>
+  </div>
+
+  <sc-if value="{{ fc.isSetup }}" hint-placeholder-val="{{ true }}">
+  <div style="max-width:620px;width:100%;margin:0 auto;padding:28px 28px 60px;display:flex;flex-direction:column;gap:20px">
+    <div><div style="font-size:34px;font-weight:700;letter-spacing:-0.03em">Fresh start.</div><div style="font-size:14px;color:#8d8d97;margin-top:6px;text-wrap:pretty">Dump what you want to get through. Existing tasks show up as you type; anything new gets added for you.</div></div>
+    <sc-if value="{{ fc.durOpen }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:12px;letter-spacing:.08em;color:#8d8d97;font-weight:600">FOCUS UNTIL</div>
+        <div style="position:relative;display:flex;justify-content:center;gap:2px;background:#121215;border:1px solid #26262c;border-radius:16px;padding:6px 0;user-select:none">
+          <div style="position:absolute;left:14px;right:14px;top:50%;height:42px;transform:translateY(-50%);background:#1d1d22;border-radius:10px;pointer-events:none"></div>
+          <sc-for list="{{ fc.wheels }}" as="wh" hint-placeholder-count="3">
+            <div data-wheel="1" ref="{{ wh.ref }}" style="position:relative;width:{{ wh.w }};height:210px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)">
+              <div style="height:84px"></div>
+              <sc-for list="{{ wh.items }}" as="it"><div onClick="{{ it.onClick }}" style="height:42px;scroll-snap-align:center;display:grid;place-items:center;font-size:26px;font-weight:{{ it.fw }};color:{{ it.color }};font-family:'Geist Mono';cursor:pointer;transition:color .15s">{{ it.l }}</div></sc-for>
+              <div style="height:84px"></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <span style="font-size:13px;color:#a9a9b3">{{ fc.wheelSummary }}</span>
+          <button onClick="{{ fc.setTime }}" style="background:oklch(0.47 0.17 25);border:0;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;color:#fff" style-hover="background:oklch(0.52 0.17 25)">Set</button>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ fc.durSet }}">
+      <button onClick="{{ fc.changeDur }}" title="Change time" style="align-self:flex-start;display:flex;align-items:center;gap:8px;background:#1a1416;border:1px solid oklch(0.47 0.17 25);border-radius:999px;padding:6px 13px;font-size:13px;color:#ececef;cursor:pointer;animation:rise .2s ease"><span style="font-weight:600">{{ fc.durLabel }}</span><span style="color:oklch(0.72 0.15 30)">{{ fc.durUntil }}</span><span style="color:#6d6d77;font-size:12px">Change</span></button>
+    </sc-if>
+    <div style="background:#121215;border:1px solid #2a2a31;border-radius:14px;overflow:hidden">
+      <input value="{{ fText }}" onInput="{{ onFText }}" onKeyDown="{{ onFKey }}" placeholder="Type a task and press Enter…" style="width:100%;background:transparent;border:0;padding:16px 18px;font-size:16px;outline:none;color:#ececef">
+      <sc-for list="{{ fc.sugg }}" as="s">
+        <div onClick="{{ s.onPick }}" style="display:flex;align-items:center;gap:12px;padding:10px 18px;border-top:1px solid #1c1c21;cursor:pointer" style-hover="background:#18181c">
+          <div style="width:3px;height:18px;border-radius:3px;background:{{ s.color }}"></div>
+          <div style="flex:1;min-width:0;font-size:14px">{{ s.title }}</div>
+          <span style="font-family:'Geist Mono';font-size:11.5px;color:#8d8d97">{{ s.course }}</span>
+          <span style="font-size:11.5px;color:#8d8d97">{{ s.when }}</span>
+        </div>
+      </sc-for>
+      <sc-if value="{{ fc.hasNew }}">
+        <div onClick="{{ fc.addNew }}" style="display:flex;align-items:center;gap:10px;padding:10px 18px;border-top:1px solid #1c1c21;cursor:pointer;font-size:13.5px;color:#a9a9b3" style-hover="background:#18181c"><span style="font-family:'Geist Mono';font-size:11px;background:#22222a;border-radius:4px;padding:2px 6px">↵</span>Add “{{ fc.newText }}” as a new task</div>
+      </sc-if>
+    </div>
+    <sc-if value="{{ fc.hasFromToday }}">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:#6d6d77;margin-right:2px">From today</span>
+        <sc-for list="{{ fc.fromToday }}" as="s"><button onClick="{{ s.onPick }}" style="background:transparent;border:1px solid #26262c;border-radius:999px;padding:4px 10px;font-size:12px;color:#b9b9c2;cursor:pointer" style-hover="border-color:#44444e;color:#ececef">+ {{ s.title }}</button></sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ fc.hasPicks }}">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{ fc.picks }}" as="p">
+          <div style="display:flex;align-items:center;gap:12px;background:#16161a;border:1px solid #24242a;border-radius:10px;padding:11px 14px;animation:rise .18s ease">
+            <div style="width:3px;height:20px;border-radius:3px;background:{{ p.color }}"></div>
+            <div style="flex:1;min-width:0;font-size:14.5px;font-weight:500">{{ p.title }}</div>
+            <span style="font-size:11.5px;color:#8d8d97">{{ p.tag }}</span>
+            <button onClick="{{ p.onRemove }}" title="Remove" style="background:none;border:0;color:#55555e;cursor:pointer;font-size:15px;padding:0 2px" style-hover="color:#ececef">×</button>
+          </div>
+        </sc-for>
+        <button onClick="{{ startFocus }}" style="margin-top:6px;background:oklch(0.47 0.17 25);border:0;border-radius:11px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;color:#fff" style-hover="background:oklch(0.52 0.17 25)">{{ fc.startLabel }}</button>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ fc.isActive }}">
+  <div style="max-width:620px;width:100%;margin:0 auto;padding:10px 28px 60px;display:flex;flex-direction:column;gap:26px">
+    <div style="text-align:center">
+      <div style="font-size:13px;color:#8d8d97">{{ fc.untilLabel }}</div>
+      <div style="font-size:76px;font-weight:600;letter-spacing:-0.04em;font-family:'Geist Mono';margin-top:4px;color:{{ fc.clockColor }}">{{ fc.clock }}</div>
+      <div style="height:4px;border-radius:4px;background:#1d1d22;overflow:hidden;margin-top:12px"><div style="height:100%;width:{{ fc.elapsedPct }};background:oklch(0.72 0.15 30);transition:width 1s linear"></div></div>
+      <div style="font-size:13px;color:#a9a9b3;margin-top:12px">{{ fc.doneLabel }}</div>
+    </div>
+    <sc-if value="{{ fc.many }}">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <sc-for list="{{ fc.list }}" as="k">
+          <div onClick="{{ k.onToggle }}" style="display:flex;align-items:center;gap:16px;background:{{ k.cardBg }};border:1px solid {{ k.cardBorder }};border-radius:14px;padding:18px 20px;cursor:pointer;transition:background .25s;animation:{{ k.cardAnim }}" style-hover="filter:brightness(1.12)">
+            <div style="width:30px;height:30px;border-radius:9px;border:2px solid {{ k.checkBorder }};background:{{ k.checkBg }};color:#0c0c0e;font-size:17px;font-weight:700;display:grid;place-items:center;animation:{{ k.anim }}">{{ k.checkMark }}</div>
+            <div style="flex:1"><div style="font-size:17px;font-weight:600;color:{{ k.titleColor }}">{{ k.title }}</div><div style="font-family:'Geist Mono';font-size:12px;color:#8d8d97;margin-top:3px">{{ k.course }}</div></div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <button onClick="{{ finishFocus }}" style="align-self:center;background:#151519;border:1px solid #26262c;border-radius:9px;padding:10px 18px;font-size:13.5px;cursor:pointer;color:#d8d8de">End focus</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ fc.isDone }}">
+  <div style="max-width:520px;width:100%;margin:40px auto;padding:0 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;animation:rise .35s ease">
+    <div style="width:60px;height:60px;border-radius:50%;background:oklch(0.72 0.15 150);display:grid;place-items:center;color:#0c0c0e;font-size:30px;font-weight:700;animation:pop .5s ease">✓</div>
+    <div style="font-size:28px;font-weight:700;letter-spacing:-0.02em;margin-top:8px">{{ fc.summary }}</div>
+    <div style="font-size:14px;color:#8d8d97">{{ fc.summarySub }}</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button onClick="{{ resetFocus }}" style="background:#151519;border:1px solid #26262c;border-radius:9px;padding:10px 16px;font-size:13.5px;cursor:pointer;color:#d8d8de">New session</button>
+      <button onClick="{{ exitFocus }}" style="background:oklch(0.47 0.17 25);border:0;border-radius:9px;padding:10px 16px;font-size:13.5px;font-weight:600;cursor:pointer;color:#fff">Back to Today</button>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- PROGRESS -->
+<sc-if value="{{ v.progress }}">
+<div data-screen-label="Progress" style="max-width:1120px;margin:0 auto;padding:28px 28px 64px;display:flex;flex-direction:column;gap:18px">
+  <div><div style="font-size:30px;font-weight:700;letter-spacing:-0.025em">Am I up to date?</div><div style="font-size:13px;color:#8d8d97;margin-top:3px">Week of Oct 26 · Fall 2026</div></div>
+  <div style="background:{{ prog.bannerBg }};border:1px solid {{ prog.bannerBorder }};border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div style="width:12px;height:12px;border-radius:50%;background:{{ prog.bannerColor }};box-shadow:0 0 0 5px {{ prog.bannerRing }}"></div>
+    <div style="flex:1;min-width:200px"><div style="font-size:22px;font-weight:700;color:{{ prog.bannerColor }}">{{ prog.bannerTitle }}</div><div style="font-size:13px;color:#b9b9c2;margin-top:3px">{{ prog.bannerSub }}</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px"><div style="font-size:12px;color:#8d8d97">This week</div><div style="font-size:30px;font-weight:700;letter-spacing:-0.03em;margin-top:4px">{{ prog.weekPct }}</div><div style="font-size:12px;color:#8d8d97">{{ prog.weekSub }}</div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px"><div style="font-size:12px;color:#8d8d97">Semester</div><div style="font-size:30px;font-weight:700;letter-spacing:-0.03em;margin-top:4px">{{ prog.semPct }}</div><div style="font-size:12px;color:#8d8d97">{{ prog.semSub }}</div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px"><div style="font-size:12px;color:#8d8d97">Streak</div><div style="font-size:30px;font-weight:700;letter-spacing:-0.03em;margin-top:4px;color:oklch(0.8 0.14 60)">{{ streak }} days</div><div style="font-size:12px;color:#8d8d97">{{ prog.freezeLabel }}</div></div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px"><div style="font-size:12px;color:#8d8d97">Level</div><div style="font-size:30px;font-weight:700;letter-spacing:-0.03em;margin-top:4px">{{ level.name }}</div><div style="font-size:12px;color:#8d8d97">{{ level.xpLabel }}</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px">
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:14px;font-weight:600">By course</div>
+      <sc-for list="{{ prog.courses }}" as="c">
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px"><span><span style="font-family:'Geist Mono'">{{ c.num }}</span> <span style="color:#8d8d97">{{ c.name }}</span></span><span style="font-family:'Geist Mono';color:#a9a9b3">{{ c.label }}</span></div>
+          <div style="height:5px;border-radius:5px;background:#24242a;overflow:hidden"><div style="height:100%;width:{{ c.pct }};background:{{ c.color }}"></div></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:8px;align-items:center"><div style="width:7px;height:7px;border-radius:50%;background:oklch(0.66 0.19 25)"></div><span style="font-size:14px;font-weight:600">Overdue</span></div>
+      <sc-for list="{{ prog.odList }}" as="k">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #1c1c21">
+          <div style="width:3px;height:26px;border-radius:3px;background:{{ k.color }}"></div>
+          <div onClick="{{ k.onOpen }}" style="flex:1;min-width:0;cursor:pointer"><div style="font-size:13.5px;font-weight:500">{{ k.title }}</div><div style="font-size:11.5px;color:oklch(0.72 0.17 25)">Was due {{ k.dueLabel }}</div></div>
+          <button onClick="{{ k.onDoToday }}" style="background:#18181c;border:1px solid #2a2a31;border-radius:7px;padding:5px 9px;font-size:12px;cursor:pointer;color:#d8d8de">Do today</button>
+          <button onClick="{{ k.onToggle }}" style="background:transparent;border:1px solid #2a2a31;border-radius:7px;padding:5px 9px;font-size:12px;cursor:pointer;color:oklch(0.72 0.15 150)">Done</button>
+        </div>
+      </sc-for>
+      <sc-if value="{{ prog.odEmpty }}"><div style="font-size:13px;color:#6d6d77;padding:6px 0">Nothing overdue.</div></sc-if>
+    </div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:8px;align-items:center"><div style="width:7px;height:7px;border-radius:50%;background:oklch(0.8 0.14 75)"></div><span style="font-size:14px;font-weight:600">Most slipped</span></div>
+      <sc-for list="{{ prog.slList }}" as="k">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #1c1c21">
+          <div style="width:3px;height:26px;border-radius:3px;background:{{ k.color }}"></div>
+          <div onClick="{{ k.onOpen }}" style="flex:1;min-width:0;cursor:pointer"><div style="font-size:13.5px;font-weight:500">{{ k.title }}</div><div style="font-size:11.5px;color:#8d8d97">Now {{ k.schedLabel }} · due {{ k.dueLabel }}</div></div>
+          <span style="font-size:10.5px;font-weight:600;color:oklch(0.82 0.14 75);background:oklch(0.8 0.14 75 / .12);border-radius:4px;padding:2px 6px;white-space:nowrap">{{ k.slipLabel }}</span>
+          <button onClick="{{ k.onDoToday }}" style="background:#18181c;border:1px solid #2a2a31;border-radius:7px;padding:5px 9px;font-size:12px;cursor:pointer;color:#d8d8de">Do today</button>
+        </div>
+      </sc-for>
+      <sc-if value="{{ prog.slEmpty }}"><div style="font-size:13px;color:#6d6d77;padding:6px 0">Nothing has slipped.</div></sc-if>
+    </div>
+  </div>
+
+</div>
+</sc-if>
+
+<!-- SETTINGS -->
+<sc-if value="{{ v.settings }}">
+<div data-screen-label="Settings" style="max-width:820px;margin:0 auto;padding:28px 28px 64px;display:flex;flex-direction:column;gap:26px">
+  <div style="font-size:30px;font-weight:700;letter-spacing:-0.025em">Settings</div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-size:12px;letter-spacing:.08em;color:#8d8d97;font-weight:600">COURSES</div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;overflow:hidden">
+      <sc-for list="{{ st.courses }}" as="c">
+        <div style="display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid #1c1c21;flex-wrap:wrap">
+          <div style="width:4px;height:30px;border-radius:4px;background:{{ c.color }}"></div>
+          <div style="flex:1;min-width:180px"><div style="font-family:'Geist Mono';font-size:13px;font-weight:500">{{ c.num }}</div><div style="font-size:12.5px;color:#8d8d97">{{ c.name }}</div></div>
+          <div style="display:flex;gap:5px">
+            <sc-for list="{{ c.swatches }}" as="w"><button onClick="{{ w.onClick }}" style="width:18px;height:18px;border-radius:50%;background:{{ w.bg }};border:2px solid {{ w.ring }};cursor:pointer;padding:0"></button></sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-size:12px;letter-spacing:.08em;color:#8d8d97;font-weight:600">SYNC</div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="width:9px;height:9px;border-radius:50%;background:{{ sync.dot }}"></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:500">Andrew-Inbox feed · Canvas + Gradescope</div><div style="font-size:12px;color:#8d8d97;margin-top:2px">{{ sync.long }}</div></div>
+        <button onClick="{{ syncNow }}" style="background:#18181c;border:1px solid #2a2a31;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;color:#d8d8de" style-hover="background:#202026">{{ sync.btn }}</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span style="font-size:13.5px">Sync frequency</span>
+        <div style="display:flex;background:#151519;border:1px solid #26262c;border-radius:8px;padding:2px;gap:2px"><sc-for list="{{ st.freqs }}" as="m"><button onClick="{{ m.onClick }}" style="background:{{ m.bg }};color:{{ m.color }};border:0;border-radius:6px;padding:5px 11px;font-size:12.5px;cursor:pointer">{{ m.label }}</button></sc-for></div>
+      </div>
+      <div style="font-size:12px;color:#6d6d77;line-height:1.5">Local edits (working day, subtasks, status) are kept. Only title, due date and link update from upstream. Changed due dates are flagged; removed items are archived.</div>
+    </div>
+  </div>
+  <sc-for list="{{ st.groups }}" as="g">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:12px;letter-spacing:.08em;color:#8d8d97;font-weight:600">{{ g.title }}</div>
+      <div style="background:#121215;border:1px solid #222228;border-radius:12px;overflow:hidden">
+        <sc-for list="{{ g.items }}" as="t">
+          <div onClick="{{ t.onClick }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-top:1px solid #1c1c21;cursor:pointer" style-hover="background:#16161a">
+            <div><div style="font-size:14px;font-weight:500">{{ t.label }}</div><div style="font-size:12px;color:#8d8d97;margin-top:2px">{{ t.sub }}</div></div>
+            <div style="width:36px;height:20px;border-radius:20px;background:{{ t.bg }};position:relative;transition:background .2s;flex-shrink:0"><div style="position:absolute;top:2px;left:{{ t.left }};width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s"></div></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-size:12px;letter-spacing:.08em;color:#8d8d97;font-weight:600">APPEARANCE</div>
+    <div style="background:#121215;border:1px solid #222228;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:500">Theme</span>
+      <div style="display:flex;background:#151519;border:1px solid #26262c;border-radius:8px;padding:2px;gap:2px"><button style="background:oklch(0.47 0.17 25);color:#fff;border:0;border-radius:6px;padding:5px 12px;font-size:12.5px">Dark</button><button style="background:transparent;color:#6d6d77;border:0;border-radius:6px;padding:5px 12px;font-size:12.5px;cursor:not-allowed">Light</button></div>
+    </div>
+  </div>
+</div>
+</sc-if>
+</main>
+
+<!-- SIDE PANEL -->
+<sc-if value="{{ hasPanel }}">
+<div onClick="{{ closePanel }}" style="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20"></div>
+<aside data-screen-label="Task panel" style="position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:#111114;border-left:1px solid #26262c;z-index:21;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5);animation:rise .2s ease">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid #1e1e23">
+    <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:#8d8d97"><div style="width:8px;height:8px;border-radius:2px;background:{{ pn.color }}"></div><span style="font-family:'Geist Mono'">{{ pn.course }}</span><span>·</span><span>{{ pn.source }}</span></div>
+    <div style="display:flex;align-items:center;gap:10px"><button onClick="{{ pn.onDelete }}" title="Delete task" style="background:transparent;border:1px solid #2a2a31;border-radius:8px;padding:7px 11px;font-size:12.5px;cursor:pointer;color:oklch(0.72 0.17 25);padding:5px 10px;font-size:12px">Delete</button><button onClick="{{ closePanel }}" style="background:none;border:0;color:#8d8d97;font-size:20px;cursor:pointer;line-height:1" style-hover="color:#fff">×</button></div>
+  </div>
+  <div style="flex:1;overflow:auto;padding:20px 18px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <button onClick="{{ pn.onToggle }}" style="flex-shrink:0;width:26px;height:26px;margin-top:2px;border-radius:8px;border:2px solid {{ pn.checkBorder }};background:{{ pn.checkBg }};color:#0c0c0e;font-size:15px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0;animation:{{ pn.anim }}">{{ pn.checkMark }}</button>
+      <div style="font-size:21px;font-weight:700;letter-spacing:-0.02em;line-height:1.25;text-decoration:{{ pn.strike }}">{{ pn.title }}</div>
+    </div>
+    <sc-if value="{{ pn.hasFlags }}">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <sc-if value="{{ pn.overdue }}"><div style="font-size:12.5px;color:oklch(0.78 0.14 25);background:oklch(0.66 0.19 25 / .1);border:1px solid oklch(0.66 0.19 25 / .3);border-radius:8px;padding:9px 11px"><b>Overdue</b> · was due {{ pn.dueLabel }}</div></sc-if>
+        <sc-if value="{{ pn.slipped }}"><div style="font-size:12.5px;color:oklch(0.85 0.12 75);background:oklch(0.8 0.14 75 / .08);border:1px solid oklch(0.8 0.14 75 / .28);border-radius:8px;padding:9px 11px"><b>{{ pn.slipLabel }}</b> · originally planned for {{ pn.origLabel }}</div></sc-if>
+        <sc-if value="{{ pn.dueChanged }}"><div style="font-size:12.5px;color:#c9c9d1;background:#1a1a1f;border:1px solid #2e2e36;border-radius:8px;padding:9px 11px"><b>Due date changed upstream</b> · {{ pn.dueChangedText }}</div></sc-if>
+      </div>
+    </sc-if>
+    <div style="display:grid;grid-template-columns:110px 1fr;gap:12px 10px;font-size:13px">
+      <span style="color:#8d8d97">Due</span><span style="color:{{ pn.dueColor }}">{{ pn.dueFull }}</span>
+      <span style="color:#8d8d97">Working day</span><span>{{ pn.schedFull }}</span>
+      <span style="color:#8d8d97">Status</span><span>{{ pn.status }}</span>
+      <span style="color:#8d8d97">Reminder</span><span onClick="{{ pn.onRemind }}" style="cursor:pointer;color:#d8d8de;text-decoration:underline;text-decoration-color:#3a3a42;text-underline-offset:3px">{{ pn.remind }}</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button onClick="{{ pn.onMoveTomorrow }}" style="background:#18181c;border:1px solid #2a2a31;border-radius:8px;padding:7px 11px;font-size:12.5px;cursor:pointer;color:#d8d8de">Move to tomorrow</button>
+      <select onChange="{{ pn.onPick }}" value="" style="background:#18181c;border:1px solid #2a2a31;border-radius:8px;padding:7px 8px;font-size:12.5px;color:#d8d8de"><option value="">Pick a date</option><sc-for list="{{ pickDays }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+      <sc-if value="{{ pn.hasLink }}"><a href="#" style="background:#18181c;border:1px solid #2a2a31;border-radius:8px;padding:7px 11px;font-size:12.5px;color:#d8d8de">Open in {{ pn.source }} ↗</a></sc-if>
+    </div>
+    <div onClick="{{ pn.onExam }}" style="display:flex;justify-content:space-between;align-items:center;background:#16161a;border:1px solid #24242a;border-radius:10px;padding:12px 14px;cursor:pointer" style-hover="background:#1a1a1f">
+      <div><div style="font-size:13.5px;font-weight:500">Exam</div><div style="font-size:12px;color:#8d8d97;margin-top:2px">Pinned to the top of its day, in deep red</div></div>
+      <div style="width:36px;height:20px;border-radius:20px;background:{{ pn.examBg }};position:relative;transition:background .2s;flex-shrink:0"><div style="position:absolute;top:2px;left:{{ pn.examLeft }};width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s"></div></div>
+    </div>
+    <div onClick="{{ pn.onConvert }}" style="display:flex;justify-content:space-between;align-items:center;background:#16161a;border:1px solid #24242a;border-radius:10px;padding:12px 14px;cursor:pointer" style-hover="background:#1a1a1f">
+      <div><div style="font-size:13.5px;font-weight:500">Multi-day</div><div style="font-size:12px;color:#8d8d97;margin-top:2px">Convert to a project with subtasks and stages</div></div>
+      <div style="width:36px;height:20px;border-radius:20px;background:#2a2a31;position:relative"><div style="position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff"></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:12px;letter-spacing:.08em;color:#8d8d97;font-weight:600">HISTORY</div>
+      <sc-for list="{{ pn.log }}" as="l"><div style="display:flex;gap:10px;font-size:12.5px;color:#b9b9c2"><div style="width:6px;height:6px;border-radius:50%;background:#3a3a42;margin-top:6px;flex-shrink:0"></div>{{ l.t }}</div></sc-for>
+    </div>
+  </div>
+</aside>
+</sc-if>
+
+<!-- QUICK ADD -->
+<sc-if value="{{ quick }}">
+<div onClick="{{ closeQuick }}" style="position:fixed;inset:0;background:rgba(5,5,7,.6);backdrop-filter:blur(3px);z-index:30"></div>
+<div data-screen-label="Quick add" style="position:fixed;top:14vh;left:50%;transform:translateX(-50%);width:min(600px,calc(100vw - 32px));background:#141418;border:1px solid #2e2e36;border-radius:16px;z-index:31;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;animation:rise .18s ease">
+  <div style="padding:16px 18px 12px">
+    <input id="qa-input" value="{{ qText }}" onInput="{{ onQText }}" onKeyDown="{{ onQKey }}" onPaste="{{ onQPaste }}" placeholder="Read chapter 4 tomorrow 5pm 70-340" style="width:100%;background:transparent;border:0;outline:none;font-size:19px;font-weight:500;color:#ececef">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;min-height:24px">
+      <sc-for list="{{ qa.chips }}" as="c"><span style="display:flex;align-items:center;gap:6px;font-size:12px;background:#1e1e24;border:1px solid #2e2e36;border-radius:6px;padding:3px 8px;color:#d8d8de"><span style="color:#6d6d77">{{ c.k }}</span>{{ c.v }}</span></sc-for>
+    </div>
+  </div>
+  <sc-if value="{{ qa.hasAdded }}">
+    <div style="border-top:1px solid #222228;padding:10px 18px;display:flex;flex-direction:column;gap:6px;max-height:150px;overflow:auto;background:#121215">
+      <sc-for list="{{ qa.added }}" as="a"><div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#c9c9d1;animation:rise .18s ease"><span style="flex-shrink:0;width:16px;height:16px;border-radius:5px;background:oklch(0.72 0.15 150);color:#0c0c0e;font-size:10px;font-weight:700;display:grid;place-items:center">✓</span>{{ a.t }}</div></sc-for>
+    </div>
+  </sc-if>
+  <div style="border-top:1px solid #222228;padding:14px 18px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <span style="font-size:13px;color:#a9a9b3">Repeat</span>
+      <div style="display:flex;background:#101013;border:1px solid #26262c;border-radius:8px;padding:2px;gap:2px;flex-wrap:wrap">
+        <sc-for list="{{ qa.repeats }}" as="m"><button onClick="{{ m.onClick }}" style="background:{{ m.bg }};color:{{ m.color }};border:0;border-radius:6px;padding:5px 10px;font-size:12.5px;cursor:pointer">{{ m.label }}</button></sc-for>
+      </div>
+    </div>
+    <sc-if value="{{ qa.isWeekly }}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;color:#a9a9b3">On</span>
+        <div style="display:flex;gap:4px"><sc-for list="{{ qa.days }}" as="d"><button onClick="{{ d.onClick }}" style="width:30px;height:30px;border-radius:8px;background:{{ d.bg }};border:1px solid {{ d.border }};color:{{ d.color }};font-size:12px;font-weight:600;cursor:pointer">{{ d.l }}</button></sc-for></div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ qa.isRecurring }}">
+      <div onClick="{{ toggleQUntil }}" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><div><div style="font-size:13px;color:#d8d8de">Until end of semester</div><div style="font-size:11.5px;color:#6d6d77;margin-top:2px">Each occurrence is its own task. Missed ones show as overdue.</div></div>
+        <div style="width:36px;height:20px;border-radius:20px;background:{{ qa.untilBg }};position:relative;flex-shrink:0"><div style="position:absolute;top:2px;left:{{ qa.untilLeft }};width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s"></div></div>
+      </div>
+    </sc-if>
+    <div onClick="{{ toggleQMulti }}" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:13px;color:#d8d8de">Multi-day task</span>
+      <div style="width:36px;height:20px;border-radius:20px;background:{{ qa.multiBg }};position:relative"><div style="position:absolute;top:2px;left:{{ qa.multiLeft }};width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s"></div></div>
+    </div>
+  </div>
+  <div style="border-top:1px solid #222228;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;background:#111114">
+    <span style="font-size:11.5px;color:#6d6d77;text-wrap:pretty">Enter adds it and stays open for the next one. Paste a list to add many at once.</span>
+    <div style="display:flex;gap:8px">
+      <button onClick="{{ closeQuick }}" style="background:transparent;border:0;color:#8d8d97;font-size:13px;cursor:pointer;white-space:nowrap">{{ qa.closeLabel }}</button>
+      <button onClick="{{ createTask }}" style="background:{{ qa.addBg }};border:0;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:#fff">Add task ↵</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}">
+<div style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:40;background:#17191a;border:1px solid oklch(0.45 0.08 150);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:rise .25s ease">
+  <div style="width:26px;height:26px;border-radius:50%;background:oklch(0.72 0.15 150);display:grid;place-items:center;color:#0c0c0e;font-weight:700;font-size:14px;animation:pop .45s ease">✓</div>
+  <div><div style="font-size:13.5px;font-weight:600">{{ toast.t }}</div><div style="font-size:12px;color:#a9a9b3">{{ toast.s }}</div></div>
+  <sc-if value="{{ toast.undoable }}"><button onClick="{{ undoToast }}" style="margin-left:6px;background:#24242a;border:0;border-radius:7px;padding:6px 11px;font-size:12.5px;font-weight:600;cursor:pointer;color:#ececef" style-hover="background:#2e2e36">Undo</button></sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;historyDays&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;365&quot;,&quot;30&quot;,&quot;7&quot;],&quot;default&quot;:&quot;365&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Simulate&quot;,&quot;label&quot;:&quot;Days of history (earlier days show gray)&quot;}}">
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FULLM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const FULLWD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DOW=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+const TODAY=2, D0=new Date(2026,9,26);
+const dt=d=>new Date(2026,9,26+d);
+const toIdx=x=>Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-D0)/864e5);
+const md=d=>{const x=dt(d);return MONTHS[x.getMonth()]+' '+x.getDate();};
+const wmd=d=>{const x=dt(d);return WD[x.getDay()]+' '+MONTHS[x.getMonth()]+' '+x.getDate();};
+const rel=d=>d===TODAY?'Today':d===TODAY+1?'Tomorrow':d===TODAY-1?'Yesterday':wmd(d);
+const ACC='oklch(0.47 0.17 25)',CORAL='oklch(0.72 0.15 30)',GREEN='oklch(0.72 0.15 150)',AMBER='oklch(0.8 0.14 75)',RED='oklch(0.66 0.19 25)';
+const HUES=[300,5,90,55,150,235,195,330];
+const STAGES=['Not started','In progress','Review','Done'];
+const STAGE_DOT=['#6d6d77','oklch(0.7 0.14 235)',AMBER,GREEN];
+const LEVELS=['Freshman','Sophomore','Junior','Senior','Graduate','Researcher','Professor'];
+const NAV=[['home','Home'],['today','Today'],['focus','Focus'],['calendar','Calendar'],['all','All Tasks'],['progress','Progress'],['settings','Settings']];
+const DEFCOLS=[{id:'todo',name:'Not started'},{id:'doing',name:'In progress'},{id:'review',name:'Review'},{id:'done',name:'Done'}];
+const fmtDur=m=>m<60?m+' min':Math.floor(m/60)+(m%60?'h '+(m%60)+'m':(m<120?' hour':' hours'));
+const FKEY='taskboard-focus-v1';
+const defEnd=()=>{const d=new Date(Date.now()+120*60000);let m=Math.ceil(d.getMinutes()/5)*5;if(m===60){d.setHours(d.getHours()+1);m=0;}const H=d.getHours();return{fH:H%12||12,fM:m,fAP:H>=12?'PM':'AM'};};
+const fp=x=>String(Math.round(x*100)/100);
+const relL=d=>{const r=rel(d);return ['Today','Tomorrow','Yesterday'].includes(r)?r.toLowerCase():r;};
+const tm=ms=>{const x=new Date(ms);let h=x.getHours(),m=x.getMinutes();const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap;};
+
+function seed(){
+  let id=1;const T=[];
+  const s=(title,course,source,due,sched,x)=>{T.push(Object.assign({id:id++,title,course,source,due,sched:sched==null?due:sched,orig:sched==null?due:sched,done:false,multi:false,slips:0,remind:'6:00 PM (default)',log:[(source==='Manual'||source==='Recurring'?'Created':'Imported from '+source)+' · '+md(Math.min(due,sched==null?due:sched)-4)]},x||{}));};
+  const m=(title,course,source,start,end,stage,subs,x)=>{T.push(Object.assign({id:id++,title,course,source,due:end,sched:start,orig:start,start,end,stage,multi:true,done:stage==='Done',slips:0,notes:'',remind:'6:00 PM (default)',subtasks:subs.map((q,i)=>({id:i+1,t:q[0],day:q[1],state:q[2]||'todo'})),log:['Imported from '+source+' · '+md(start-5),'Marked multi-day · '+md(start-1)]},x||{}));};
+  s('Reading Response 6','70-340','Canvas',0,0,{slips:1,orig:-1,log:['Imported from Canvas · Oct 22','Moved Oct 25 → Oct 26 (slipped)']});
+  s('Recitation 9 worksheet','15-122','Canvas',-1);
+  s('PR 07','15-122','Gradescope',1,1,{done:true,doneOn:1});
+  s('Lab 9: SQL Joins','67-262','Canvas',2);
+  s('WebWork 8.2','21-241','Canvas',2,2,{done:true,doneOn:2});
+  s('Weekly reading: Ch. 7','70-340','Recurring',3,2,{slips:2,orig:0,log:['Created · Oct 19','Moved Oct 26 → Oct 27 (slipped)','Moved Oct 27 → Oct 28 (slipped)']});
+  s('Gym','Personal','Recurring',2);
+  s('Quiz 7 prep','21-241','Manual',3,2);
+  s('Exam 2','15-122','Canvas',3,3,{exam:true,time:'7:00 PM'});
+  s('Midterm 2','21-241','Canvas',9,9,{exam:true});
+  s('Midterm 1','21-122','Canvas',-16,-16,{exam:true,done:true,doneOn:-16});
+  s('Written HW 8','15-122','Gradescope',4,3);
+  s('Club meeting notes','Personal','Recurring',3);
+  s('WebWork 8.3','21-241','Canvas',4);
+  s('Problem Set 9','21-122','Gradescope',5,4,{dueChanged:'Moved from Fri Oct 30 to Sat Oct 31'});
+  s('Memo draft','70-340','Canvas',6,5);
+  s('Lab 10 prep','67-262','Canvas',6);
+  s('Laundry','Personal','Recurring',5);
+  m('Term Project Phase 2','67-262','Canvas',0,4,'In progress',[['Read project spec',0,'done'],['ER diagram draft',0,'done'],['Schema review w/ team',1,'done'],['Write CREATE scripts',1,'done'],['Seed sample data',2],['Write 8 queries',2,'doing'],['Index tuning',3],['Report write-up',4],['Submit + demo video',4]]);
+  m('PA: Clac Interpreter','15-122','Gradescope',2,6,'Not started',[['Read handout',2],['Stack ops',3],['Arithmetic + tests',4],['Control flow',5],['Final tests + submit',6]]);
+  m('Group Presentation','70-340','Manual',-3,1,'Review',[['Outline',-3,'done'],['Slides draft',-2,'done'],['Rehearse',-1,'done'],['Speaker notes',0,'done'],['Final pass',1]]);
+  m('Midterm 2 review','21-241','Manual',5,9,'Not started',[['Practice exam 1',5],['Practice exam 2',7],['Office hours',8]]);
+  const pool=[['WebWork 7.',  '21-241','Canvas'],['PR 0','15-122','Gradescope'],['Lab ','67-262','Canvas'],['Problem Set ','21-122','Gradescope'],['Reading Response ','70-340','Canvas'],['Written HW ','15-122','Gradescope']];
+  let n=0;
+  for(let d=-28;d<-1;d++){const wd=((d%7)+7)%7;if(wd>4)continue;for(let j=0;j<2;j++){const p=pool[(n++)%pool.length];T.push({id:id++,title:p[0]+(1+Math.floor(n/6)),course:p[1],source:p[2],due:d,sched:d,orig:d,done:true,doneOn:d,multi:false,slips:0,hist:true,remind:'6:00 PM (default)',log:['Imported from '+p[2],'Completed · '+md(d)]});}}
+  return T;
+}
+
+class Component extends DCLogic {
+  state={...defEnd(),view:'home',qAdded:[],heatRange:null,showDoneToday:false,fDurSet:false,fText:'',colDraft:{},calMode:'week',weekOff:0,monthOff:0,day:TODAY,tasks:seed(),
+    courses:[{num:'15-122',name:'Principles of Imperative Computation',hue:300},{num:'67-262',name:'Database Design & Development',hue:5},{num:'70-340',name:'Business Communications',hue:90},{num:'21-241',name:'Matrices & Linear Transformations',hue:55},{num:'21-122',name:'Integration & Approximation',hue:150}],
+    panelId:null,taskId:null,back:'calendar',quick:false,qText:'',qMulti:false,qRepeat:'None',qDays:[],qDay:null,qUntil:true,
+    allMode:'list',groupBy:'due',search:'',fCourse:'All',fStatus:'Open',fMulti:false,sel:{},boardFilter:'multi',subView:'board',newSub:'',
+    fPhase:'setup',fPicks:{},fDur:120,fOne:false,fStart:0,fEnd:0,fSearch:'',now:Date.now(),fSum:null,
+    syncing:false,syncAt:Date.now()-4*60000,xp:1240,streak:12,freezes:2,cleared:false,toast:null,justDone:null,
+    set:{tonight:true,digest:true,nudge:true,quiet:true,streaks:true,xp:true,celebrate:true,freq:'30 min'}};
+
+  componentDidMount(){
+    this.key=e=>{const tag=(e.target.tagName||'').toLowerCase();const typing=tag==='input'||tag==='textarea'||tag==='select';
+      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();this.openQuick();return;}
+      if(e.key==='Escape'){this.setState({quick:false,panelId:null});return;}
+      if(!typing&&!e.metaKey&&!e.ctrlKey&&e.key.toLowerCase()==='n'&&!this.state.quick){e.preventDefault();this.openQuick();}};
+    window.addEventListener('keydown',this.key);
+    this.restoreFocus();
+    this.iv=setInterval(()=>{if(this.state.fPhase==='active'||this.state.view==='settings'||true)this.setState({now:Date.now()});},1000);
+  }
+  componentDidUpdate(){const st=this.state;
+    if(st.fPhase==='active'){const ids=Object.keys(st.fPicks).map(Number);
+      const s=JSON.stringify({fStart:st.fStart,fEnd:st.fEnd,picks:ids,tasks:st.tasks.filter(t=>ids.includes(t.id)).map(t=>({id:t.id,title:t.title,course:t.course,done:t.done,doneOn:t.doneOn,focusNew:!!t.focusNew}))});
+      if(s!==this._fs){this._fs=s;try{localStorage.setItem(FKEY,s);}catch(e){}}}
+    else if(this._fs){this._fs=null;try{localStorage.removeItem(FKEY);}catch(e){}}}
+  restoreFocus(){let snap=null;try{snap=JSON.parse(localStorage.getItem(FKEY)||'null');}catch(e){}if(!snap||!snap.picks||!snap.picks.length)return;
+    this._fs=JSON.stringify(snap);
+    this.setState(s=>{const tasks=s.tasks.map(t=>{const x=snap.tasks.find(y=>y.id===t.id);return x?Object.assign({},t,{done:x.done,doneOn:x.doneOn}):t;});
+      snap.tasks.filter(x=>x.focusNew&&!s.tasks.some(t=>t.id===x.id)).forEach(x=>tasks.push({id:x.id,title:x.title,course:x.course||'Personal',source:'Manual',due:TODAY,sched:TODAY,orig:TODAY,done:x.done,doneOn:x.doneOn,multi:false,slips:0,focusNew:true,remind:'6:00 PM (default)',log:['Added in Focus · '+md(TODAY)]}));
+      const p={};snap.picks.forEach(id=>{p[id]=true;});return{tasks,view:'focus',fPhase:'active',fStart:snap.fStart,fEnd:snap.fEnd,fPicks:p,now:Date.now()};});}
+  deleteMany(ids){const st=this.state;const gone=st.tasks.map((t,i)=>({t,i})).filter(x=>ids.includes(x.t.id));if(!gone.length)return;
+    this.setState(s=>{const sel=Object.assign({},s.sel);ids.forEach(id=>delete sel[id]);const fp2=Object.assign({},s.fPicks);ids.forEach(id=>delete fp2[id]);
+      return{tasks:s.tasks.filter(t=>!ids.includes(t.id)),sel,fPicks:fp2,panelId:ids.includes(s.panelId)?null:s.panelId,view:s.view==='task'&&ids.includes(s.taskId)?s.back:s.view};});
+    this._undo=()=>this.setState(s=>{const a=s.tasks.slice();gone.forEach(g=>a.splice(Math.min(g.i,a.length),0,g.t));return{tasks:a,toast:null};});
+    this.toast(gone.length>1?'Deleted '+gone.length+' tasks':'Task deleted',gone.length>1?'Removed from every view':'“'+gone[0].t.title+'”',true);}
+  componentWillUnmount(){window.removeEventListener('keydown',this.key);clearInterval(this.iv);clearTimeout(this.tt);}
+
+  find(id){return this.state.tasks.find(t=>t.id===id);}
+  isDone(t){return t.multi?t.stage==='Done':t.done;}
+  col(c){const k=this.state.courses.find(x=>x.num===c);return k?`oklch(0.7 0.14 ${k.hue})`:'#7d7d87';}
+  hue(c){const k=this.state.courses.find(x=>x.num===c);return k?k.hue:null;}
+  upd(id,fn){this.setState(s=>({tasks:s.tasks.map(t=>t.id===id?fn(Object.assign({},t)):t)}));}
+  toast(t,s,undoable){if(!this.state.set.celebrate&&t==='Day cleared')return;if(!undoable)this._undo=null;this.setState({toast:{t,s,undoable:!!undoable}});clearTimeout(this.tt);this.tt=setTimeout(()=>this.setState({toast:null}),undoable?6000:3200);}
+  openQuick(day){this.setState({quick:true,qText:'',qAdded:[],qDay:day==null?null:day,qMulti:false,qRepeat:'None',qDays:[]});setTimeout(()=>{const el=document.getElementById('qa-input');el&&el.focus();},30);}
+
+  toggle(id){const t=this.find(id);if(!t)return;if(t.multi){this.open(id);return;}
+    const nd=!t.done;
+    this.upd(id,x=>{x.done=nd;x.doneOn=nd?TODAY:null;x.log=[...x.log,(nd?'Completed':'Reopened')+' · '+md(TODAY)];return x;});
+    if(nd){const gain=t.due<TODAY?20:t.due>TODAY?15:10;this.setState(s=>({xp:s.xp+gain,justDone:id}));setTimeout(()=>this.checkCleared(),0);}
+  }
+  toggleSub(tid,sid){let gained=false;
+    this.upd(tid,x=>{x.subtasks=x.subtasks.map(s=>{if(s.id!==sid)return s;const nd=s.state!=='done';gained=nd;return Object.assign({},s,{state:nd?'done':(x.cols||DEFCOLS)[0].id});});
+      return this.restage(x);});
+    setTimeout(()=>{if(gained)this.setState(s=>({xp:s.xp+5}));this.checkCleared();},0);
+  }
+  colW(cols,i,id){const n=cols.length;if(id==='done')return 1;if(n<2)return 0;return Math.ceil(i/(n-1)*20-1e-9)/20;}
+  pts(t){const cols=t.cols||DEFCOLS;const w={};cols.forEach((c,i)=>{w[c.id]=this.colW(cols,i,c.id);});return t.subtasks.reduce((a,s)=>a+(w[s.state]||0),0);}
+  rk(t){return this.isDone(t)?2:t.exam?0:1;}
+  restage(x){const first=(x.cols||DEFCOLS)[0].id;const n=x.subtasks.length;
+    if(n&&x.subtasks.every(s=>s.state==='done')){if(x.stage!=='Done')x.log=[...x.log,'All subtasks done · '+md(TODAY)];x.stage='Done';x.done=true;}
+    else{x.stage=x.subtasks.some(s=>s.state!==first)?'In progress':'Not started';x.done=false;}return x;}
+  focusAdd(){const v=this.state.fText.trim();if(!v)return;const q=v.toLowerCase();
+    const ex=this.state.tasks.find(t=>!t.multi&&!t.done&&!t.hist&&t.title.toLowerCase()===q);
+    if(ex){this.setState(s=>({fPicks:Object.assign({},s.fPicks,{[ex.id]:true}),fText:''}));return;}
+    const id=Math.max(...this.state.tasks.map(t=>t.id))+1;
+    this.setState(s=>({tasks:[...s.tasks,{id,title:v,course:'Personal',source:'Manual',due:TODAY,sched:TODAY,orig:TODAY,done:false,multi:false,slips:0,focusNew:true,remind:'6:00 PM (default)',log:['Added in Focus · '+md(TODAY)]}],fPicks:Object.assign({},s.fPicks,{[id]:true}),fText:''}));}
+  checkCleared(){const td=this.todayCalc();if(td.total>0&&td.doneCount===td.total&&!this.state.cleared){const ns=this.state.streak+1;this.setState(s=>({cleared:true,streak:ns,xp:s.xp+50}));this.toast('Day cleared','+50 XP · streak now '+ns+' days');}}
+  moveTo(id,d){this.upd(id,x=>{
+    if(x.multi){const len=x.end-x.start;if(d!==x.start)x.log=[...x.log,`Rescheduled ${md(x.start)} → ${md(d)}`];x.subtasks=x.subtasks.map(s=>Object.assign({},s,{day:s.day+(d-x.start)}));x.start=d;x.end=d+len;x.sched=d;return x;}
+    if(d>x.sched){x.slips=(x.slips||0)+1;x.log=[...x.log,`Moved ${md(x.sched)} → ${md(d)} (slipped)`];}
+    else if(d!==x.sched)x.log=[...x.log,`Moved ${md(x.sched)} → ${md(d)}`];
+    x.sched=d;return x;});}
+  extend(id,d){this.upd(id,x=>{const e=Math.max(x.start,d);if(e!==x.end)x.log=[...x.log,`Span changed to ${md(x.start)} – ${md(e)}`];x.end=e;return x;});}
+  setStage(id,st){this.upd(id,x=>{if(x.multi){x.stage=st;x.done=st==='Done';}else{x.done=st==='Done';x.doneOn=x.done?TODAY:null;}x.log=[...x.log,'Status → '+st+' · '+md(TODAY)];return x;});if(st==='Done')this.setState(s=>({xp:s.xp+40}));}
+  open(id){const t=this.find(id);if(!t)return;if(t.multi)this.setState(s=>({view:'task',taskId:id,back:s.view==='task'?s.back:s.view,panelId:null,subView:'board'}));else this.setState({panelId:id});}
+  dropHandlers(d){return{onDragOver:e=>e.preventDefault(),onDrop:e=>{e.preventDefault();const g=this.drag;this.drag=null;if(!g)return;if(g.mode==='move')this.moveTo(g.id,d);else if(g.mode==='extend')this.extend(g.id,d);}};}
+
+  todayCalc(){const T=this.state.tasks.filter(t=>!t.multi&&!t.archived);const inc=t=>!t.done||t.doneOn===TODAY;
+    const overdue=T.filter(t=>t.due<TODAY&&inc(t)&&!t.hist);
+    const due=T.filter(t=>t.due===TODAY&&inc(t));
+    const sch=T.filter(t=>t.sched===TODAY&&t.due>TODAY&&inc(t));
+    const M=this.state.tasks.filter(t=>t.multi&&t.start<=TODAY&&t.end>=TODAY&&t.stage!=='Done');
+    const subs=M.flatMap(t=>t.subtasks.filter(s=>s.day===TODAY));
+    const simple=[...overdue,...due,...sch];
+    const total=simple.length+subs.length;const doneCount=simple.filter(t=>t.done).length+subs.filter(s=>s.state==='done').length;
+    return{overdue,due,sch,M,total,doneCount};}
+
+  parse(txt){let s=' '+txt+' ';let day=this.state.qDay,time=null,course=null;
+    if(/\btoday\b/i.test(s)){day=TODAY;s=s.replace(/\btoday\b/i,' ');}
+    else if(/\b(tomorrow|tmr)\b/i.test(s)){day=TODAY+1;s=s.replace(/\b(tomorrow|tmr)\b/i,' ');}
+    else{const m=s.match(/\b(mon|tue|wed|thu|fri|sat|sun)(day|sday|nesday|rsday|urday)?\b/i);if(m){const i=['mon','tue','wed','thu','fri','sat','sun'].indexOf(m[1].toLowerCase());day=i>=TODAY?i:i+7;s=s.replace(m[0],' ');}}
+    const t=s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);if(t){time=t[1]+':'+(t[2]||'00')+' '+t[3].toUpperCase();s=s.replace(t[0],' ');}
+    const c=s.match(/\b\d{2}-\d{3}\b/);if(c){course=c[0];s=s.replace(c[0],' ');}
+    s=s.replace(/\s+/g,' ').trim().replace(/\s+(at|on|by|due)$/i,'').replace(/\s+(at|on|by|due)$/i,'').trim();
+    return{title:s,day,time,course,exam:/\b(exam|midterm|final)\b/i.test(txt)};}
+  create(list){const st=this.state;const texts=(list||[st.qText]).map(x=>x.trim()).filter(Boolean);let nid=Math.max(...st.tasks.map(t=>t.id))+1;const all=[],labels=[];
+    texts.forEach(txt=>{const p=this.parse(txt);if(!p.title)return;
+    const base=p.day==null?TODAY:p.day;let days=[base];
+    if(st.qRepeat==='Daily')days=Array.from({length:14},(_,i)=>base+i);
+    if(st.qRepeat==='Weekdays')days=Array.from({length:14},(_,i)=>base+i).filter(d=>((d%7)+7)%7<5);
+    if(st.qRepeat==='Weekly'){const pk=st.qDays.length?st.qDays:[((base%7)+7)%7];days=[];for(let w=0;w<3;w++)pk.forEach(i=>{const d=Math.floor(base/7)*7+w*7+i;if(d>=base)days.push(d);});days.sort((a,b)=>a-b);}
+    const rec=st.qRepeat!=='None';const course=p.course||'Personal';
+    const add=days.map(d=>st.qMulti?{id:nid++,title:p.title,course,source:'Manual',due:d+3,sched:d,orig:d,start:d,end:d+3,stage:'Not started',multi:true,done:false,slips:0,notes:'',subtasks:[],remind:'6:00 PM (default)',log:['Created · '+md(TODAY)]}
+      :{id:nid++,title:p.title,course,source:rec?'Recurring':'Manual',due:d,sched:d,orig:d,done:false,multi:false,slips:0,time:p.time,exam:p.exam,remind:'6:00 PM (default)',log:['Created · '+md(TODAY)+(rec?' · repeats '+st.qRepeat.toLowerCase():'')]});
+    all.push(...add);labels.push({t:p.title+' · '+rel(base)+(p.time?' '+p.time:'')+(add.length>1?' · ×'+add.length:'')});});
+    if(!all.length)return;
+    this.setState(s=>({tasks:[...s.tasks,...all],qText:'',qAdded:[...s.qAdded,...labels]}));
+    setTimeout(()=>{const el=document.getElementById('qa-input');el&&el.focus();},0);
+  }
+  syncNow(){if(this.state.syncing)return;this.setState({syncing:true});setTimeout(()=>this.setState({syncing:false,syncAt:Date.now()}),1600);}
+
+  renderVals(){
+    const st=this.state;const tasks=st.tasks.filter(t=>!t.archived);
+    const seg=(items,cur,fn)=>items.map(([v,l])=>({label:l,onClick:()=>fn(v),bg:v===cur?ACC:'transparent',color:v===cur?'#fff':'#a9a9b3'}));
+    const card=t=>{const done=this.isDone(t);const od=!done&&t.due<TODAY;const sl=!done&&t.slips>0;
+      const sd=t.multi?this.pts(t):0,sn=t.multi?t.subtasks.length:0;
+      return{id:t.id,title:t.title,course:t.course,source:t.source,color:this.col(t.course),opacity:1,strike:'none',open:!done,edge:done?GREEN:t.exam?'oklch(0.62 0.21 25)':this.col(t.course),cardBg:done?'oklch(0.72 0.15 150 / .17)':t.exam?'oklch(0.33 0.13 25)':'#1a1a1f',cardBorder:done?'oklch(0.72 0.15 150 / .5)':t.exam?'oklch(0.55 0.19 25)':'#2a2a31',rowBg:done?'oklch(0.72 0.15 150 / .13)':t.exam?'oklch(0.3 0.11 25)':'#121215',rowBorder:done?'oklch(0.72 0.15 150 / .35)':t.exam?'oklch(0.5 0.17 25)':'#1e1e23',isExam:!!t.exam&&!done,titleColor:done?'oklch(0.88 0.1 150)':'#ececef',cardAnim:done&&st.justDone===t.id?'donePulse .6s ease-out':'none',dueText:od?'Was due '+relL(t.due):t.due===TODAY?'Due today':'Due '+relL(t.due),
+        checkBg:done?GREEN:'transparent',checkBorder:done?GREEN:'#4a4a54',checkMark:done?'✓':'',anim:done&&st.justDone===t.id?'pop .4s cubic-bezier(.3,1.6,.5,1)':'none',
+        overdue:od,slipped:sl,slipLabel:'Slipped ×'+t.slips,dueChanged:!!t.dueChanged&&!done,hasFlags:od||sl||(!!t.dueChanged&&!done)||(!!t.exam&&!done),
+        dueLabel:rel(t.due),schedLabel:rel(t.sched),dueColor:od?'oklch(0.72 0.17 25)':done?'oklch(0.75 0.1 150)':t.due===TODAY?CORAL:'#8d8d97',multi:t.multi,stageLabel:t.multi?t.stage:(t.done?'Done':'To do'),
+        hasSubs:sn>0,prog:fp(sd)+'/'+sn,pct:(sn?Math.round(sd/sn*100):0)+'%',
+        onToggle:e=>{e&&e.stopPropagation&&e.stopPropagation();this.toggle(t.id);},
+        onOpen:()=>this.open(t.id),
+        onDragStart:e=>{this.drag={id:t.id,mode:'move'};try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(t.id));}catch(_){}},
+        onMoveTomorrow:e=>{e&&e.stopPropagation&&e.stopPropagation();this.moveTo(t.id,Math.max(TODAY,t.sched)+1);},
+        onDoToday:()=>this.moveTo(t.id,TODAY),
+        onDelete:e=>{e&&e.stopPropagation&&e.stopPropagation();this.deleteMany([t.id]);},
+        onPick:e=>{const v=e.target.value;if(v!=='')this.moveTo(t.id,+v);},
+        onSelect:e=>{e.stopPropagation();this.setState(s=>{const sel=Object.assign({},s.sel);if(sel[t.id])delete sel[t.id];else sel[t.id]=true;return{sel};});},
+        selBg:st.sel[t.id]?CORAL:'transparent',selBorder:st.sel[t.id]?CORAL:'#3a3a42'};};
+    const bar=(t,ws)=>{const sd=this.pts(t),sn=t.subtasks.length;const h=this.hue(t.course);const od=t.stage!=='Done'&&t.due<TODAY;
+      return{title:t.title,course:t.course,color:this.col(t.course),bg:h==null?'#1e1e23':`oklch(0.7 0.14 ${h} / .13)`,border:h==null?'#2e2e36':`oklch(0.7 0.14 ${h} / .3)`,
+        prog:sn?fp(sd)+'/'+sn:'—',pct:(sn?Math.round(sd/sn*100):0)+'%',overdue:od,span:`${md(t.start)} – ${md(t.end)} · ${t.stage}`,
+        gc:`${Math.max(t.start,ws)-ws+1} / ${Math.min(t.end,ws+6)-ws+2}`,narrow:Math.min(t.end,ws+6)-Math.max(t.start,ws)<2,wide:Math.min(t.end,ws+6)-Math.max(t.start,ws)>=2,
+        onOpen:()=>this.open(t.id),
+        onDragStart:e=>{this.drag={id:t.id,mode:'move'};try{e.dataTransfer.setData('text/plain','m');}catch(_){}},
+        onExtendStart:e=>{e.stopPropagation();this.drag={id:t.id,mode:'extend'};try{e.dataTransfer.setData('text/plain','x');}catch(_){}}};};
+
+    // Calendar
+    const ws=st.weekOff*7;const isWeek=st.calMode==='week',isDay=st.calMode==='day',isMonth=st.calMode==='month';
+    const simple=tasks.filter(t=>!t.multi);const multis=tasks.filter(t=>t.multi);
+    const colStyle=d=>d===TODAY?{bg:'#17171c',border:'#34343e'}:{bg:'#111114',border:'#1d1d22'};
+    const weekBars=multis.filter(t=>t.end>=ws&&t.start<=ws+6).sort((a,b)=>a.start-b.start).map((t,j)=>Object.assign(bar(t,ws),{gr:String(j+2)}));
+    const nb=weekBars.length;
+    const cols=Array.from({length:7},(_,i)=>{const d=ws+i;const x=dt(d);const cs=colStyle(d);return Object.assign({gc:String(i+1),dow:DOW[i],num:x.getDate(),bg:cs.bg,border:cs.border,
+      numColor:d===TODAY?CORAL:'#ececef',dowColor:d===TODAY?CORAL:'#6d6d77',cardRow:String(nb+2),
+      cards:simple.filter(t=>t.sched===d).sort((a,b)=>this.rk(a)-this.rk(b)).map(card),onAdd:()=>this.openQuick(d)},this.dropHandlers(d));});
+    const dueWeek=tasks.filter(t=>t.due>=ws&&t.due<=ws+6).length;const openWeek=tasks.filter(t=>t.due>=ws&&t.due<=ws+6&&!this.isDone(t)).length;
+    const mDate=new Date(2026,9+st.monthOff,1);const lead=(mDate.getDay()+6)%7;const mStart=toIdx(mDate)-lead;const dim=new Date(mDate.getFullYear(),mDate.getMonth()+1,0).getDate();const nCells=Math.ceil((lead+dim)/7)*7;
+    const cells=Array.from({length:nCells},(_,i)=>{const d=mStart+i;const x=dt(d);const items=[...multis.filter(t=>t.start<=d&&t.end>=d),...simple.filter(t=>t.sched===d)].sort((a,b)=>(b.exam&&!this.isDone(b)?1:0)-(a.exam&&!this.isDone(a)?1:0));
+      const inM=x.getMonth()===mDate.getMonth();const cs=colStyle(d);
+      return{num:x.getDate(),bg:cs.bg,border:cs.border,op:inM?1:0.4,numColor:d===TODAY?CORAL:'#ececef',
+        chips:items.slice(0,3).map(t=>{const ex=!!t.exam&&!this.isDone(t);return{title:(ex?'EXAM · ':'')+t.title,bg:ex?'oklch(0.33 0.13 25)':'#1c1c21',fg:ex?'#fff':'#ececef',fw:ex?'600':'500',color:ex?'oklch(0.62 0.21 25)':this.col(t.course),op:this.isDone(t)?0.45:1,strike:this.isDone(t)?'line-through':'none'};}),
+        hasMore:items.length>3,more:'+'+(items.length-3)+' more',onClick:()=>this.setState({calMode:'day',day:d})};});
+    const dd=st.day;const dayCards=simple.filter(t=>t.sched===dd).sort((a,b)=>this.rk(a)-this.rk(b)).map(card);const dayBars=multis.filter(t=>t.start<=dd&&t.end>=dd).map(t=>bar(t,dd));
+    const cs=colStyle(dd);
+    const cal={isWeek,isDay,isMonth,cols,bars:weekBars,rows:`auto ${'auto '.repeat(nb)}1fr`,
+      title:isWeek?`${md(ws)} – ${md(ws+6)}`:isDay?`${FULLWD[dt(dd).getDay()]}, ${FULLM[dt(dd).getMonth()]} ${dt(dd).getDate()}`:`${FULLM[mDate.getMonth()]} ${mDate.getFullYear()}`,
+      sub:isWeek?`${dueWeek} due this week · ${openWeek} open`:isDay?(dd===TODAY?'Today':rel(dd))+` · ${dayCards.length+dayBars.length} scheduled`:`${tasks.filter(t=>{const x=dt(t.due);return x.getMonth()===mDate.getMonth()&&x.getFullYear()===mDate.getFullYear();}).length} due this month`,
+      cells,dayCards,dayBars,dayEmpty:!dayCards.length&&!dayBars.length,dayDue:tasks.filter(t=>t.due===dd).map(card),dayDueEmpty:!tasks.some(t=>t.due===dd),
+      dayCol:Object.assign({bg:cs.bg,border:cs.border,onAdd:()=>this.openQuick(dd)},this.dropHandlers(dd))};
+    const shift=n=>{if(isWeek)this.setState(s=>({weekOff:s.weekOff+n}));else if(isDay)this.setState(s=>({day:s.day+n}));else this.setState(s=>({monthOff:s.monthOff+n}));};
+
+    // Today
+    const tc=this.todayCalc();const pct=tc.total?tc.doneCount/tc.total:0;
+    const hr=new Date().getHours();
+    const mkSec=([title,sub,list,dot])=>({title,sub,dot,count:String(list.length),rows:list.slice().sort((a,b)=>a.done-b.done).map(card)});
+    const allClear=tc.total>0&&tc.doneCount===tc.total;
+    const secTop=allClear?[]:[['Overdue','Deadline already passed',tc.overdue,RED],['Due today','Deadline is today',tc.due,CORAL]].filter(x=>x[2].length).map(mkSec);
+    const secBottom=allClear?[]:[['Planned for today','Due later. You picked today to work on them',tc.sch,'#8d8d97']].filter(x=>x[2].length).map(mkSec);
+    const sRows=[...tc.overdue,...tc.due,...tc.sch].slice().sort((x,y)=>x.id-y.id).map(t=>{const c=card(t);const ex=!!t.exam&&c.open;return Object.assign(c,{canPush:c.open,
+      tag:ex?'Exam':c.overdue?'Overdue':t.due===TODAY?'Due today':'Due '+relL(t.due),tagColor:ex?'#fff':c.overdue?'oklch(0.72 0.17 25)':t.due===TODAY?CORAL:'#6d6d77',tagW:(ex||c.overdue)?'600':'400',
+      rank:t.exam?0:t.due<TODAY?1:t.due===TODAY?2:4});});
+    const stepRows=tc.M.flatMap(t=>t.subtasks.filter(s=>s.day===TODAY).map(s=>{const d=s.state==='done';return{title:s.t,open:!d,edge:d?GREEN:this.col(t.course),checkBg:d?GREEN:'transparent',checkBorder:d?GREEN:'#4a4a54',checkMark:d?'✓':'',anim:'none',cardAnim:'none',
+      titleColor:d?'oklch(0.88 0.1 150)':'#ececef',rowBg:d?'oklch(0.72 0.15 150 / .13)':'#121215',rowBorder:d?'oklch(0.72 0.15 150 / .35)':'#1e1e23',tag:t.title,tagColor:'#6d6d77',tagW:'400',canPush:false,rank:3,
+      onToggle:()=>this.toggleSub(t.id,s.id),onOpen:()=>this.open(t.id)};}));
+    const allRows=[...sRows,...stepRows];const openRows=allRows.filter(r=>r.open).sort((a,b)=>a.rank-b.rank);const doneRows=allRows.filter(r=>!r.open);
+    const left=openRows.length;
+    const td={headline:left===0?'All clear.':left===1?'One thing today.':left+' things today.',pctW:Math.round(pct*100)+'%',
+      rows:allRows.map((r,i)=>[r,i]).sort((a,b)=>a[0].rank-b[0].rank||a[1]-b[1]).map(p=>p[0]),hasRows:allRows.length>0,doneRows,hasDone:false,showDone:st.showDoneToday,
+      doneToggleLabel:(st.showDoneToday?'Hide ':'Show ')+doneRows.length+' done',toggleDone:()=>this.setState(s=>({showDoneToday:!s.showDoneToday})),
+      date:`${FULLWD[dt(TODAY).getDay()]}, ${FULLM[dt(TODAY).getMonth()]} ${dt(TODAY).getDate()}`,greet:hr<12?'Good morning.':hr<18?'Good afternoon.':'Good evening.',
+      summary:tc.total-tc.doneCount?`${tc.total-tc.doneCount} left today${tc.overdue.filter(t=>!t.done).length?` · ${tc.overdue.filter(t=>!t.done).length} carried over`:''}`:'Nothing left today.',
+      ringOffset:String(201.06*(1-pct)),pctLabel:Math.round(pct*100)+'%',ringLabel:tc.doneCount+' of '+tc.total+' done'+(st.set.streaks?' · '+st.streak+'-day streak':''),goalLabel:st.set.streaks?`Daily goal 5 · ${st.streak}-day streak`:'Daily goal 5',
+      allDone:tc.total>0&&tc.doneCount===tc.total,doneSub:`Everything scheduled is done. ${st.streak}-day streak, +50 XP.`,
+      secTop,secBottom,hasMulti:tc.M.length>0&&!allClear,
+      multi:tc.M.map(t=>{const sd=this.pts(t),sn=t.subtasks.length;const subs=t.subtasks.filter(s=>s.day===TODAY).map(s=>{const d=s.state==='done';return{t:s.t,mark:d?'✓':'',bg:d?GREEN:'transparent',border:d?GREEN:'#4a4a54',strike:'none',color:d?'oklch(0.88 0.1 150)':'#ececef',rowBg:d?'oklch(0.72 0.15 150 / .13)':'transparent',onToggle:()=>this.toggleSub(t.id,s.id)};});
+        return{title:t.title,course:t.course,color:this.col(t.course),span:`Day ${TODAY-t.start+1} of ${t.end-t.start+1} · due ${rel(t.due)}`,subs,noSubs:!subs.length,prog:fp(sd)+'/'+sn,pct:(sn?Math.round(sd/sn*100):0)+'%',onOpen:()=>this.open(t.id)};})};
+    const pickDays=Array.from({length:7},(_,i)=>({v:String(TODAY+1+i),l:rel(TODAY+1+i)}));
+
+    // All tasks
+    const q=st.search.trim().toLowerCase();
+    let list=tasks.filter(t=>(st.fStatus==='All'||(st.fStatus==='Open'?!this.isDone(t):this.isDone(t)))&&(st.fCourse==='All'||t.course===st.fCourse)&&(!st.fMulti||t.multi)&&(!q||(t.title+' '+t.course+' '+t.source).toLowerCase().includes(q))).sort((a,b)=>a.due-b.due);
+    const bucket=t=>{if(st.groupBy==='course')return t.course;if(st.groupBy==='source')return t.source;if(st.groupBy==='status')return t.multi?t.stage:(t.done?'Done':'To do');
+      if(t.due<TODAY)return this.isDone(t)?'Earlier':'Overdue';if(t.due===TODAY)return'Today';if(t.due===TODAY+1)return'Tomorrow';if(t.due<=ws+6&&st.weekOff===0||t.due<=6)return'Later this week';return'Next week & beyond';};
+    const gm=new Map();list.forEach(t=>{const k=bucket(t);if(!gm.has(k))gm.set(k,[]);gm.get(k).push(t);});
+    const order=['Overdue','Today','Tomorrow','Later this week','Next week & beyond','Earlier'];
+    const groups=[...gm.entries()].sort((a,b)=>st.groupBy==='due'?order.indexOf(a[0])-order.indexOf(b[0]):0).map(([title,ts])=>({title,count:String(ts.length),rows:ts.map(card)}));
+    const selN=Object.keys(st.sel).length;
+    const allCourses=['All',...st.courses.map(c=>c.num),'Personal'];
+    const all={count:`${list.length} tasks`,isList:st.allMode==='list',isTable:st.allMode==='table',groups,flat:list.map(card),empty:!list.length,
+      modes:seg([['list','List'],['table','Table']],st.allMode,v=>this.setState({allMode:v})),
+      statusF:seg([['Open','Open'],['Done','Done'],['All','All']],st.fStatus,v=>this.setState({fStatus:v})),
+      courseF:allCourses.map(c=>({label:c,color:c==='All'?'#ececef':this.col(c),bg:st.fCourse===c?'#22222a':'transparent',border:st.fCourse===c?'#44444e':'#26262c',onClick:()=>this.setState({fCourse:c})})),
+      multiBg:st.fMulti?'#22222a':'transparent',multiBorder:st.fMulti?'#44444e':'#26262c',hasSel:selN>0,selLabel:`${selN} selected`};
+
+    // Progress
+    const open=tasks.filter(t=>!this.isDone(t));const od=open.filter(t=>t.due<TODAY);const behind=open.filter(t=>!t.multi&&t.sched<TODAY);const slipped=open.filter(t=>t.slips>0).sort((a,b)=>b.slips-a.slips);
+    const wk=tasks.filter(t=>t.due>=0&&t.due<=6);const wkDone=wk.filter(t=>this.isDone(t)).length;const sem=tasks.filter(t=>t.due<=TODAY);const semDone=sem.filter(t=>this.isDone(t)).length;
+    const bt=od.length?{t:`${od.length} overdue`,s:'Overdue items are listed below. Reschedule or knock them out today.',c:RED,bg:'#1a1214',b:'oklch(0.66 0.19 25 / .35)',r:'oklch(0.66 0.19 25 / .18)'}
+      :behind.length?{t:`${behind.length} task${behind.length>1?'s':''} behind`,s:'Nothing is late yet, but some planned work slid past its day.',c:AMBER,bg:'#1a1712',b:'oklch(0.8 0.14 75 / .3)',r:'oklch(0.8 0.14 75 / .16)'}
+      :{t:"You're up to date",s:'Every past day is checked off and nothing is overdue.',c:GREEN,bg:'#111a14',b:'oklch(0.72 0.15 150 / .3)',r:'oklch(0.72 0.15 150 / .16)'};
+    const lv=['#26262c','oklch(0.45 0.08 150)','oklch(0.58 0.12 150)','oklch(0.72 0.15 150)'];
+    const heat=Array.from({length:10},(_,w)=>{const s0=-63+w*7;return{label:w%2===0?md(s0):'',days:Array.from({length:7},(_,i)=>{const d=s0+i;let l;
+      if(d>TODAY)return{bg:'#141418',outline:'none',tip:md(d)};
+      if(d>=-1){const sc=simple.filter(t=>t.sched===d||(t.orig===d&&t.slips));l=!sc.length?2:sc.every(t=>t.done&&t.doneOn<=d)?3:sc.some(t=>t.done)?1:0;if(d===TODAY)l=pct===1?3:pct>0.5?2:pct>0?1:0;}
+      else{const h=Math.abs((d*7919+13)%17);l=i>4?(h<6?1:h<11?2:3):(h<1?0:h<3?1:h<6?2:3);}
+      return{bg:lv[l],outline:d===TODAY?'1.5px solid '+CORAL:'none',tip:md(d)};})};});
+    const lvN=Math.floor(st.xp/500);
+    const level={n:lvN+1,name:LEVELS[Math.min(lvN,LEVELS.length-1)],pct:((st.xp%500)/5)+'%',xpLabel:st.xp.toLocaleString()+' XP',next:`${500-st.xp%500} XP to ${LEVELS[Math.min(lvN+1,LEVELS.length-1)]}`};
+    const prog={bannerTitle:bt.t,bannerSub:bt.s,bannerColor:bt.c,bannerBg:bt.bg,bannerBorder:bt.b,bannerRing:bt.r,
+      weekPct:(wk.length?Math.round(wkDone/wk.length*100):0)+'%',weekSub:`${wkDone} of ${wk.length} due this week`,semPct:(sem.length?Math.round(semDone/sem.length*100):0)+'%',semSub:`${semDone} of ${sem.length} tasks to date`,
+      freezeLabel:`${st.freezes} streak freezes saved`,odCount:String(od.length),odColor:od.length?RED:GREEN,slCount:String(slipped.length),
+      heat,odList:od.map(card),odEmpty:!od.length,slList:slipped.slice(0,5).map(card),slEmpty:!slipped.length,
+      courses:st.courses.map(c=>{const ts=tasks.filter(t=>t.course===c.num);const dn=ts.filter(t=>this.isDone(t)).length;return{num:c.num,name:c.name,color:`oklch(0.7 0.14 ${c.hue})`,label:`${dn}/${ts.length}`,pct:(ts.length?Math.round(dn/ts.length*100):0)+'%'};}),
+      recap:[{v:String(tasks.filter(t=>t.doneOn>=0&&t.doneOn<=6).length),l:'Tasks done'},{v:'+'+(st.xp-1240+180),l:'XP this week'},{v:'Tue',l:'Best day'},{v:st.streak+'d',l:'Streak'}],
+      badges:[['Zero overdue week','Earned Oct 18',true,300],['Early bird ×10','Finished early 10 times',true,55],['Project closer','Cleared a 9-subtask project',false,5],['30-day streak',`${st.streak}/30 days`,false,90],['Inbox zero','Every import done in a week',true,150],['Comeback','Cleared 5 overdue in a day',false,235]].map(([name,sub,e,h])=>({name,sub,op:e?1:0.45,gem:e?`oklch(0.72 0.14 ${h})`:'#2e2e36',bg:e?'#16161a':'#121215',border:e?'#2a2a31':'#1e1e23'}))};
+
+    // Board
+    const bList=st.boardFilter==='multi'?multis:tasks.filter(t=>!t.hist);
+    const stageOf=t=>t.multi?t.stage:(t.done?'Done':'Not started');
+    const board={filters:seg([['multi','Multi-day only'],['all','All tasks']],st.boardFilter,v=>this.setState({boardFilter:v})),
+      cols:STAGES.map((sname,i)=>{const cs2=bList.filter(t=>stageOf(t)===sname).sort((a,b)=>a.due-b.due);return{title:sname,dot:STAGE_DOT[i],count:String(cs2.length),
+        cards:cs2.map(t=>Object.assign(card(t),{opacity:1,onDragStart:e=>{this.drag={id:t.id,mode:'board'};try{e.dataTransfer.setData('text/plain','b');}catch(_){}}})),
+        onDragOver:e=>e.preventDefault(),onDrop:e=>{e.preventDefault();const g=this.drag;this.drag=null;if(g&&g.mode==='board')this.setStage(g.id,sname);}};})};
+
+    // Task page
+    const T=st.view==='task'?this.find(st.taskId):null;let tp={};
+    if(T){const tcols=T.cols||DEFCOLS;const tcolor=this.col(T.course);const sd=this.pts(T),sn=T.subtasks.length;const late=T.subtasks.filter(s=>s.day<TODAY&&s.state!=='done').length;
+      const upd2=fn=>this.upd(T.id,x=>{x.subtasks=fn(x.subtasks.map(s=>Object.assign({},s)));return x;});
+      const sub=(s,i)=>{const d=s.state==='done';return{t:s.t,day:String(s.day),mark:d?'✓':'',bg:d?GREEN:'transparent',border:d?GREEN:'#4a4a54',strike:'none',color:d?'oklch(0.88 0.1 150)':'#ececef',titleColor:d?'oklch(0.88 0.1 150)':'#ececef',cardBg:d?'oklch(0.72 0.15 150 / .17)':'#1a1a1f',cardBorder:d?'oklch(0.72 0.15 150 / .5)':'#2a2a31',edge:d?GREEN:tcolor,late:!d&&s.day<TODAY,dayLabel:rel(s.day),
+        onToggle:()=>this.toggleSub(T.id,s.id),onDay:e=>{const v=+e.target.value;upd2(a=>a.map(x=>x.id===s.id?Object.assign(x,{day:v}):x));},
+        onDelete:()=>upd2(a=>a.filter(x=>x.id!==s.id)),
+        onDragStart:e=>{this.drag={mode:'sub',i};try{e.dataTransfer.setData('text/plain','s');}catch(_){}},onDragOver:e=>e.preventDefault(),
+        onDrop:e=>{e.preventDefault();const g=this.drag;this.drag=null;if(!g||g.mode!=='sub')return;upd2(a=>{const [m]=a.splice(g.i,1);a.splice(i,0,m);return a;});},
+        onBoardDrag:e=>{this.drag={mode:'subboard',id:s.id};try{e.dataTransfer.setData('text/plain','s');}catch(_){}}};};
+      const od2=T.stage!=='Done'&&T.due<TODAY;
+      tp={onDelete:()=>this.deleteMany([T.id]),title:T.title,course:T.course,source:T.source,color:this.col(T.course),hasLink:T.source==='Canvas'||T.source==='Gradescope',backLabel:(NAV.find(n=>n[0]===st.back)||['','Calendar'])[1],
+        due:wmd(T.due),dueColor:od2?RED:'#ececef',range:`${md(T.start)} → ${md(T.end)}`,prog:fp(sd)+'/'+sn+' · '+(sn?Math.round(sd/sn*100):0)+'%',pct:(sn?Math.round(sd/sn*100):0)+'%',
+        track:T.stage==='Done'?'Complete':late?`Behind by ${late}`:'On track',trackColor:T.stage==='Done'||!late?GREEN:AMBER,trackBg:!late||T.stage==='Done'?'#111a14':'#1a1712',trackBorder:!late||T.stage==='Done'?'oklch(0.72 0.15 150 / .25)':'oklch(0.8 0.14 75 / .3)',
+        stages:STAGES.map((s,i)=>({label:s,onClick:()=>this.setStage(T.id,s),bg:T.stage===s?'#22222a':'transparent',color:T.stage===s?'#fff':'#8d8d97',border:T.stage===s?STAGE_DOT[i]:'#26262c'})),
+        subModes:seg([['board','Board'],['list','List']],st.subView,v=>this.setState({subView:v})),isList:st.subView==='list',isBoard:st.subView==='board',
+        subs:T.subtasks.map(sub),dayOpts:Array.from({length:Math.max(T.end,TODAY+7)-Math.min(T.start,TODAY)+1},(_,i)=>{const d=Math.min(T.start,TODAY)+i;return{v:String(d),l:rel(d)};}),
+        subCols:tcols.map((c,ci)=>{const it=T.subtasks.map(sub).filter((_,i)=>T.subtasks[i].state===c.id);
+          const setCols=fn=>this.upd(T.id,x=>{x.cols=fn((x.cols||DEFCOLS).map(y=>Object.assign({},y)));return x;});
+          return{title:c.name,count:String(it.length),weight:Math.round(this.colW(tcols,ci,c.id)*100)+'%',items:it,dot:c.id==='done'?GREEN:ci===0?'#6d6d77':'oklch(0.74 0.13 '+[235,75,300,195,330][(ci-1)%5]+')',
+            canDelete:c.id!=='done'&&ci!==0&&!it.length,onDelete:()=>setCols(a=>a.filter(y=>y.id!==c.id)),
+            onRename:e=>{const v=e.target.value;setCols(a=>a.map(y=>y.id===c.id?Object.assign(y,{name:v}):y));},
+            draft:st.colDraft[c.id]||'',onDraft:e=>{const v=e.target.value;this.setState(s=>({colDraft:Object.assign({},s.colDraft,{[c.id]:v})}));},
+            onDraftKey:e=>{if(e.key!=='Enter')return;const v=(st.colDraft[c.id]||'').trim();if(!v)return;
+              this.upd(T.id,x=>{const nid=Math.max(0,...x.subtasks.map(s=>s.id))+1;x.subtasks=[...x.subtasks,{id:nid,t:v,day:Math.max(TODAY,x.start),state:c.id}];x.log=[...x.log,'Added subtask “'+v+'”'];return this.restage(x);});
+              this.setState(s=>({colDraft:Object.assign({},s.colDraft,{[c.id]:''})}));},
+            onDragOver:e=>e.preventDefault(),onDrop:e=>{e.preventDefault();const g=this.drag;this.drag=null;if(g&&g.mode==='subboard')this.upd(T.id,x=>{x.subtasks=x.subtasks.map(s=>s.id===g.id?Object.assign({},s,{state:c.id}):s);if(c.id!==(x.cols||DEFCOLS)[0].id)x.log=[...x.log,'Moved a card to '+c.name];return this.restage(x);});}};}),
+        addCol:()=>this.upd(T.id,x=>{const cs=(x.cols||DEFCOLS).slice();const di=cs.findIndex(y=>y.id==='done');cs.splice(di<0?cs.length:di,0,{id:'c'+Date.now(),name:'New column'});x.cols=cs;return x;}),
+        notes:T.notes||'',onNotes:e=>{const v=e.target.value;this.upd(T.id,x=>{x.notes=v;return x;});},log:[...T.log].reverse().map(t=>({t}))};}
+
+    // Focus
+    const cands=(st.fSearch.trim()?simple.filter(t=>!t.done&&!t.hist&&t.title.toLowerCase().includes(st.fSearch.trim().toLowerCase())):[...tc.overdue,...tc.due,...tc.sch].filter(t=>!t.done||st.fPicks[t.id])).slice(0,10);
+    const picked=Object.keys(st.fPicks).map(Number);const fl=picked.map(id=>this.find(id)).filter(Boolean);
+    const rem=Math.max(0,st.fEnd-st.now);const hh=Math.floor(rem/3600000),mm=Math.floor(rem%3600000/60000),ss=Math.floor(rem%60000/1000);
+    const fDone=fl.filter(t=>t.done).length;const cur=fl.find(t=>!t.done);const el=st.now-st.fStart;
+    const fq=st.fText.trim().toLowerCase();
+    const openSimple=simple.filter(t=>!t.done&&!t.hist&&!st.fPicks[t.id]);
+    const sugg=fq?openSimple.filter(t=>t.title.toLowerCase().includes(fq)).slice(0,4):[];
+    const exact=fq&&openSimple.find(t=>t.title.toLowerCase()===fq);
+    const pickF=id=>this.setState(s=>({fPicks:Object.assign({},s.fPicks,{[id]:true}),fText:''}));
+    const fromToday=fq?[]:[...tc.overdue,...tc.due,...tc.sch].filter(t=>!t.done&&!st.fPicks[t.id]).slice(0,6);
+    const wH24=(st.fH%12)+(st.fAP==='PM'?12:0);const nowD=new Date(st.now);const wT=new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate(),wH24,st.fM);if(wT<=nowD)wT.setDate(wT.getDate()+1);
+    const wEnd=wT.getTime();const wMins=Math.max(1,Math.round((wEnd-st.now)/60000));const wLabel=st.fH+':'+String(st.fM).padStart(2,'0')+' '+st.fAP;
+    const wheel=(key,vals,lab,w)=>{const cur=vals.indexOf(st[key]);return{w,
+      ref:el=>{if(el&&!el._init){el._init=true;el.scrollTop=Math.max(0,cur)*42;
+        el.addEventListener('scroll',()=>{clearTimeout(el._t);el._t=setTimeout(()=>{const i=Math.max(0,Math.min(vals.length-1,Math.round(el.scrollTop/42)));if(this.state[key]!==vals[i])this.setState({[key]:vals[i]});},70);},{passive:true});}},
+      onScroll:null,
+      items:vals.map((v,i)=>({l:lab(v),color:i===cur?'#ffffff':'#55555e',fw:i===cur?'600':'400',onClick:e=>{const col=e.currentTarget.parentElement;col.scrollTo({top:i*42,behavior:'smooth'});}}))};};
+    const fcWheel={wheels:[wheel('fH',[1,2,3,4,5,6,7,8,9,10,11,12],v=>String(v),'74px'),wheel('fM',Array.from({length:60},(_,i)=>i),v=>String(v).padStart(2,'0'),'74px'),wheel('fAP',['AM','PM'],v=>v,'70px')],
+      wheelSummary:'Until '+wLabel+' · '+fmtDur(wMins)+' from now',setTime:()=>this.setState({fDur:wMins,fDurSet:true})};
+    const fc={...fcWheel,durOpen:!st.fDurSet,durSet:st.fDurSet,durLabel:fmtDur(wMins),durUntil:'until '+wLabel,changeDur:()=>this.setState({fDurSet:false}),
+      onMins:e=>{if(e.key==='Enter'){const v=Math.round(+e.target.value);if(v>0)this.setState({fDur:v,fDurSet:true});}},
+      onMinsBlur:e=>{const v=Math.round(+e.target.value);if(v>0)this.setState({fDur:v,fDurSet:true});},
+      onUntil:e=>{const p=(e.target.value||'').split(':').map(Number);if(isNaN(p[0]))return;const n=new Date();const tg=new Date(n.getFullYear(),n.getMonth(),n.getDate(),p[0],p[1]||0);if(tg<=n)tg.setDate(tg.getDate()+1);this.setState({fDur:Math.max(1,Math.round((tg-n)/60000)),fDurSet:true});},
+      sugg:sugg.map(t=>({title:t.title,course:t.course,color:this.col(t.course),when:'Due '+relL(t.due),onPick:()=>pickF(t.id)})),hasNew:!!fq&&!exact,newText:st.fText.trim(),addNew:()=>this.focusAdd(),
+      fromToday:fromToday.map(t=>({title:t.title,onPick:()=>pickF(t.id)})),hasFromToday:fromToday.length>0,
+      isSetup:st.fPhase==='setup',isActive:st.fPhase==='active',isDone:st.fPhase==='done',
+      durs:[[25,'25m'],[60,'1h'],[120,'2h'],[180,'3h']].map(([v,l])=>({label:l,until:'until '+tm(st.now+v*60000),onClick:()=>this.setState({fDur:v,fDurSet:true}),bg:st.fDur===v?'#1f1416':'#121215',border:st.fDur===v?ACC:'#26262c',subColor:st.fDur===v?CORAL:'#6d6d77'})),
+      cands:cands.map(t=>Object.assign(card(t),{pBg:st.fPicks[t.id]?ACC:'transparent',pBorder:st.fPicks[t.id]?ACC:'#4a4a54',pMark:st.fPicks[t.id]?'✓':'',onPick:()=>this.setState(s=>{const p=Object.assign({},s.fPicks);if(p[t.id])delete p[t.id];else p[t.id]=true;return{fPicks:p};})})),
+      oneBg:st.fOne?ACC:'#2a2a31',oneLeft:st.fOne?'18px':'2px',startBg:picked.length?ACC:'#26262c',startLabel:'Start · '+picked.length+' task'+(picked.length>1?'s':''),
+      clock:(hh?hh+':':'')+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0'),clockColor:rem<600000?CORAL:'#ececef',untilLabel:'Until '+tm(st.fEnd),elapsedPct:(st.fEnd>st.fStart?Math.min(100,el/(st.fEnd-st.fStart)*100):0)+'%',
+      doneLabel:`${fDone} of ${fl.length} done`,hasPicks:fl.length>0,picks:fl.map(t=>({title:t.title,color:this.col(t.course),tag:t.focusNew?'New':'Due '+relL(t.due),onRemove:()=>this.setState(s=>{const p=Object.assign({},s.fPicks);delete p[t.id];return{fPicks:p};})})),one:st.fOne&&!!cur,many:!st.fOne||!cur,list:fl.map(card),
+      cur:cur?card(cur):{},curPos:cur?`Task ${fl.indexOf(cur)+1} of ${fl.length}`:'',pomo:(()=>{const p=25*60000-(el%(25*60000));return Math.floor(p/60000)+':'+String(Math.floor(p%60000/1000)).padStart(2,'0');})(),
+      summary:st.fSum?`You finished ${st.fSum.d} of ${st.fSum.n}`:'',summarySub:st.fSum?`in ${st.fSum.t} · +${st.fSum.d*10} XP toward your streak`:''};
+
+    // Panel
+    const P=st.panelId?this.find(st.panelId):null;let pn={};
+    if(P){const c=card(P);pn=Object.assign(c,{dueFull:wmd(P.due)+(P.time?' · '+P.time:' · 11:59 PM'),schedFull:wmd(P.sched),origLabel:wmd(P.orig),status:P.done?'Done':'To do',remind:P.remind,dueChangedText:P.dueChanged||'',hasLink:P.source==='Canvas'||P.source==='Gradescope',
+      log:[...P.log].reverse().map(t=>({t})),onRemind:()=>this.upd(P.id,x=>{x.remind=x.remind==='Never remind me'?'6:00 PM (default)':x.remind==='6:00 PM (default)'?'9:00 PM':'Never remind me';return x;}),
+      examBg:P.exam?ACC:'#2a2a31',examLeft:P.exam?'18px':'2px',onExam:()=>this.upd(P.id,x=>{x.exam=!x.exam;x.log=[...x.log,(x.exam?'Flagged as exam':'Exam flag removed')+' · '+md(TODAY)];return x;}),
+      onConvert:()=>{this.upd(P.id,x=>{x.multi=true;x.start=Math.min(x.sched,x.due);x.end=Math.max(x.due,x.sched+1);x.stage=x.done?'Done':'Not started';x.subtasks=[];x.notes='';x.log=[...x.log,'Converted to multi-day · '+md(TODAY)];return x;});setTimeout(()=>this.open(P.id),0);}});}
+
+    // Settings
+    const tog=(k,label,sub)=>({label,sub,bg:st.set[k]?ACC:'#2a2a31',left:st.set[k]?'18px':'2px',onClick:()=>this.setState(s=>({set:Object.assign({},s.set,{[k]:!s.set[k]})}))});
+    const ago=Math.round((st.now-st.syncAt)/60000);
+    const sync={dot:st.syncing?AMBER:GREEN,label:st.syncing?'Syncing…':ago<1?'Synced just now':`Synced ${ago} min ago`,long:st.syncing?'Pulling new items from Canvas and Gradescope…':`Connected · last synced ${ago<1?'just now':ago+' min ago'} · ${tasks.filter(t=>t.source==='Canvas'||t.source==='Gradescope').length} imported tasks`,btn:st.syncing?'Syncing…':'Sync now'};
+    const stg={courses:st.courses.map((c,ci)=>({num:c.num,name:c.name,color:`oklch(0.7 0.14 ${c.hue})`,swatches:HUES.map(h=>({bg:`oklch(0.7 0.14 ${h})`,ring:h===c.hue?'#fff':'transparent',onClick:()=>this.setState(s=>({courses:s.courses.map((x,i)=>i===ci?Object.assign({},x,{hue:h}):x)}))}))})),
+      freqs:seg([['15 min','15 min'],['30 min','30 min'],['Hourly','Hourly'],['Manual','Manual']],st.set.freq,v=>this.setState(s=>({set:Object.assign({},s.set,{freq:v})}))),
+      groups:[{title:'NOTIFICATIONS',items:[tog('tonight','Due tonight reminder','Email at 6:00 PM if something due tonight is unchecked'),tog('digest','Morning digest','Today’s tasks plus anything overdue, at 8:00 AM'),tog('nudge','Overdue nudge','Next-morning email for anything past its due date'),tog('quiet','Quiet hours','No emails 11 PM – 8 AM')]},
+        {title:'GAMIFICATION',items:[tog('streaks','Daily streak','Counts days you hit your daily goal of 5'),tog('xp','XP, levels & badges','Earn XP per task, bonuses for finishing early'),tog('celebrate','Celebrations','Animation and recap when you clear the day')]}]};
+
+    const hLv=['#1d1d22','oklch(0.42 0.08 150)','oklch(0.56 0.12 150)','oklch(0.72 0.15 150)'];
+    const hInfo=d=>{if(d>=-1){const n=tasks.filter(t=>t.doneOn===d).length;return{n,l:n===0?0:n>=4?3:n>=2?2:1};}
+      const x=dt(d),mo=x.getMonth(),hh2=Math.abs(Math.sin(d*12.9898)*43758.5453)%1,we=((d%7)+7)%7>4,summer=mo>=5&&(mo<7||(mo===7&&x.getDate()<24));
+      const l=summer?(hh2<0.6?0:hh2<0.85?1:2):we?(hh2<0.35?0:hh2<0.7?1:hh2<0.9?2:3):(hh2<0.08?0:hh2<0.2?1:hh2<0.45?2:3);
+      return{n:[0,1+Math.floor(hh2*2),3+Math.floor(hh2*2),5+Math.floor(hh2*4)][l],l};};
+    const histDays=Math.max(1,+(this.props.historyDays??365));const firstDay=TODAY-histDays+1;
+    const autoRange=histDays>=300?'year':histDays>7?'month':'week';const range='year';
+    const cellOf=d=>{if(d>TODAY)return{bg:'#141417',outline:'none',tip:wmd(d),n:0,l:0,future:true};
+      if(d<firstDay)return{bg:'#151518',outline:'none',tip:wmd(d)+' · before you started',n:0,l:0,pre:true};
+      const inf=hInfo(d);return{bg:hLv[inf.l],outline:d===TODAY?'1.5px solid '+CORAL:'none',tip:inf.n+' task'+(inf.n===1?'':'s')+' · '+wmd(d),n:inf.n,l:inf.l};};
+    let yTotal=0,yActive=0,run=0,best=0;
+    const hWeeks=Array.from({length:52},(_,w)=>{const s0=-357+w*7;const x=dt(s0),pv=dt(s0-7);
+      return{label:(w===0||x.getMonth()!==pv.getMonth())?MONTHS[x.getMonth()]:'',days:Array.from({length:7},(_,i)=>{const d=s0+i;const c=cellOf(d);
+        if(!c.future&&!c.pre){yTotal+=c.n;if(c.n){yActive++;run++;best=Math.max(best,run);}else run=0;}return c;})};});
+    const mD=new Date(2026,9,1);const mLead=(mD.getDay()+6)%7;const mS=toIdx(mD)-mLead;const mN=Math.ceil((mLead+31)/7)*7;let mTotal=0,mActive=0;
+    const monthCells=Array.from({length:mN},(_,i)=>{const d=mS+i;const x=dt(d);const inM=x.getMonth()===9;const c=cellOf(d);if(inM&&!c.future&&!c.pre){mTotal+=c.n;if(c.n)mActive++;}
+      return Object.assign(c,{num:inM?String(x.getDate()):'',op:inM?1:0.2,count:inM&&c.n?String(c.n):'',numColor:c.l>=2?'#0c0c0e':'#9a9aa3'});});
+    let wTotal=0,wActive=0;
+    const weekCells=Array.from({length:7},(_,i)=>{const c=cellOf(i);if(!c.future&&!c.pre){wTotal+=c.n;if(c.n)wActive++;}
+      return Object.assign(c,{dow:DOW[i],num:String(dt(i).getDate()),count:c.future?'—':String(c.n),unit:c.future?'':c.n===1?'task':'tasks',numColor:c.l>=2?'#0c0c0e':'#ececef',subColor:c.l>=2?'rgba(0,0,0,.6)':'#8d8d97'});});
+    const rTot=range==='year'?yTotal:range==='month'?mTotal:wTotal,rAct=range==='year'?yActive:range==='month'?mActive:wActive;
+    const home={weeks:hWeeks,monthCells,weekCells,isYear:range==='year',isMonth:range==='month',isWeek:range==='week',
+      ranges:seg([['week','Week'],['month','Month'],['year','Year']],range,v=>this.setState({heatRange:v})),
+      title:rTot.toLocaleString()+' tasks completed '+(range==='year'?'in the past year':range==='month'?'in October':'this week'),
+      total:rTot.toLocaleString(),totalSub:'tasks '+(range==='year'?'in the past year':range==='month'?'this month':'this week'),
+      active:rAct+' active day'+(rAct===1?'':'s'),best:best+' days',autoNote:st.heatRange?'':'Auto · based on '+(histDays>=300?'a year':histDays>7?histDays+' days':histDays+' day'+(histDays===1?'':'s'))+' of history',
+      todayCta:tc.total-tc.doneCount?(tc.total-tc.doneCount)+' left today':'All clear today'};
+    const counts={today:tc.total-tc.doneCount,all:open.filter(t=>!t.hist).length,board:multis.filter(t=>t.stage!=='Done').length,progress:od.length,focus:st.fPhase==='active'?fc.clock:0};
+    return{
+      showChrome:st.view!=='focus',streak:st.streak,streakOn:st.set.streaks,xpOn:st.set.xp,level,sync,syncNow:()=>this.syncNow(),
+      nav:NAV.map(([k,l])=>{const on=st.view===k||(st.view==='task'&&st.back===k);const b=counts[k];return{label:l,onClick:()=>this.setState({view:k,panelId:null,fPhase:k==='focus'&&st.fPhase==='done'?'setup':st.fPhase}),bg:on?'#1c1c21':'transparent',color:on?'#fff':'#a9a9b3',badge:b?String(b):'',badgeColor:k==='progress'&&b?RED:k==='focus'&&b?CORAL:'#6d6d77'};}),
+      openQuick:()=>this.openQuick(),
+      home,goToday:()=>this.setState({view:'today'}),fText:st.fText,onFText:e=>this.setState({fText:e.target.value}),onFKey:e=>{if(e.key==='Enter'){e.preventDefault();this.focusAdd();}},
+      v:{home:st.view==='home',calendar:st.view==='calendar',today:st.view==='today',all:st.view==='all',board:st.view==='board',task:st.view==='task'&&!!T,focus:st.view==='focus',progress:st.view==='progress',settings:st.view==='settings'},
+      cal,calModes:seg([['day','Day'],['week','Week'],['month','Month']],st.calMode,v=>this.setState({calMode:v})),calPrev:()=>shift(-1),calNext:()=>shift(1),
+      calToday:()=>this.setState({weekOff:0,monthOff:0,day:TODAY}),dowList:DOW,dowShort:['M','T','W','T','F','S','S'],
+      td,pickDays,goCalendar:()=>this.setState({view:'calendar',calMode:'day',day:TODAY+1}),
+      all,search:st.search,onSearch:e=>this.setState({search:e.target.value}),groupBy:st.groupBy,onGroup:e=>this.setState({groupBy:e.target.value}),toggleMultiOnly:()=>this.setState(s=>({fMulti:!s.fMulti})),
+      bulkTomorrow:()=>{Object.keys(st.sel).forEach(id=>{const t=this.find(+id);if(t)this.moveTo(+id,Math.max(TODAY,t.sched)+1);});this.setState({sel:{}});},
+      bulkDone:()=>{const ids=Object.keys(st.sel).map(Number);this.setState(s=>({sel:{},xp:s.xp+ids.length*10,tasks:s.tasks.map(t=>ids.includes(t.id)?Object.assign({},t,t.multi?{stage:'Done',done:true}:{done:true,doneOn:TODAY}):t)}));},
+      bulkClear:()=>this.setState({sel:{}}),bulkDelete:()=>this.deleteMany(Object.keys(st.sel).map(Number)),undoToast:()=>{if(this._undo){const u=this._undo;this._undo=null;u();}},
+      prog,board,tp,goBack:()=>this.setState({view:st.back}),newSub:st.newSub,onNewSub:e=>this.setState({newSub:e.target.value}),
+      onNewSubKey:e=>{if(e.key==='Enter'&&st.newSub.trim()&&T){const t=st.newSub.trim();this.upd(T.id,x=>{const nid=Math.max(0,...x.subtasks.map(s=>s.id))+1;x.subtasks=[...x.subtasks,{id:nid,t,day:Math.max(TODAY,x.start),state:'todo'}];x.log=[...x.log,'Added subtask “'+t+'”'];return x;});this.setState({newSub:''});}},
+      fc,fSearch:st.fSearch,onFSearch:e=>this.setState({fSearch:e.target.value}),toggleOne:()=>this.setState(s=>({fOne:!s.fOne})),
+      startFocus:()=>{if(!picked.length)return;const n=Date.now();this.setState({fPhase:'active',fStart:n,fEnd:wEnd,now:n});},
+      finishFocus:()=>{const e2=Date.now()-st.fStart;const h=Math.floor(e2/3600000),m=Math.max(1,Math.round(e2%3600000/60000));this.setState({fPhase:'done',fSum:{d:fDone,n:fl.length,t:(h?h+'h ':'')+m+'m'}});},
+      resetFocus:()=>this.setState({fPhase:'setup',fPicks:{}}),exitFocus:()=>this.setState({view:'today',fPhase:st.fPhase==='active'?'active':'setup'}),
+      hasPanel:!!P,pn,closePanel:()=>this.setState({panelId:null}),
+      st:stg,
+      quick:st.quick,qText:st.qText,onQText:e=>this.setState({qText:e.target.value}),onQPaste:e=>{const tx=(e.clipboardData&&e.clipboardData.getData('text'))||'';if(!/\n/.test(tx.trim()))return;e.preventDefault();this.create(tx.split(/\r?\n/).map(l=>l.replace(/^\s*([-*•]|\d+[.)])\s*/,'')));},
+      onQKey:e=>{if(e.key==='Enter'){e.preventDefault();this.create();}if(e.key==='Escape')this.setState({quick:false});},
+      closeQuick:()=>this.setState({quick:false}),createTask:()=>this.create(),toggleQMulti:()=>this.setState(s=>({qMulti:!s.qMulti})),toggleQUntil:()=>this.setState(s=>({qUntil:!s.qUntil})),
+      qa:(()=>{const p=this.parse(st.qText);const chips=[];if(p.title)chips.push({k:'Task',v:p.title});chips.push({k:'Date',v:rel(p.day==null?TODAY:p.day)});if(p.time)chips.push({k:'Time',v:p.time});chips.push({k:'Course',v:p.course||'Personal'});if(st.qRepeat!=='None')chips.push({k:'Repeats',v:st.qRepeat});if(p.exam)chips.push({k:'Flag',v:'Exam'});
+        return{chips,added:st.qAdded,hasAdded:st.qAdded.length>0,closeLabel:st.qAdded.length?'Done ('+st.qAdded.length+' added)':'Esc',repeats:seg([['None','None'],['Daily','Daily'],['Weekdays','Weekdays'],['Weekly','Weekly']],st.qRepeat,v=>this.setState({qRepeat:v})),isWeekly:st.qRepeat==='Weekly',isRecurring:st.qRepeat!=='None',
+          days:['M','T','W','T','F','S','S'].map((l,i)=>{const on=st.qDays.includes(i);return{l,bg:on?ACC:'#18181c',border:on?ACC:'#2a2a31',color:on?'#fff':'#a9a9b3',onClick:()=>this.setState(s=>({qDays:on?s.qDays.filter(x=>x!==i):[...s.qDays,i]}))};}),
+          untilBg:st.qUntil?ACC:'#2a2a31',untilLeft:st.qUntil?'18px':'2px',multiBg:st.qMulti?ACC:'#2a2a31',multiLeft:st.qMulti?'18px':'2px',addBg:p.title?ACC:'#2a2a31'};})(),
+      hasToast:!!st.toast,toast:st.toast||{}
+    };
+  }
+}
+</script>
+</body>
+</html>

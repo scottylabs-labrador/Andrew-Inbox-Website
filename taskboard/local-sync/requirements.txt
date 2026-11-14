@@ -1,0 +1,8 @@
+beautifulsoup4
+fastapi
+gradescopeapi
+python-dotenv
+requests
+selenium
+uvicorn
+httpx
