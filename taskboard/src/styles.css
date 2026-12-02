@@ -41,7 +41,11 @@ button { cursor: pointer; }
 .flag-sl { color: oklch(0.82 0.14 75); background: oklch(0.8 0.14 75 / .12); }
 .flag-ex { color: #fff; background: oklch(0.5 0.19 25); font-weight: 700; letter-spacing: .04em; }
 .flag-ip { color: oklch(0.82 0.12 240); background: oklch(0.72 0.14 240 / .14); }
+.flag-id { color: oklch(0.84 0.11 300); background: oklch(0.7 0.16 300 / .15); }
 .flag-dc { color: #b9b9c2; background: #26262c; }
+
+.home-top { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .home-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home-top .home-today { grid-column: 1 / -1; } }
 
 /* responsive: sidebar collapses to a bottom bar on narrow screens */
 @media (max-width: 820px) {

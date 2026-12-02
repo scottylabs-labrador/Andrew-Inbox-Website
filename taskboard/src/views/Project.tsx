@@ -22,7 +22,7 @@ export default function Project() {
   const od = T.stage !== 'Done' && T.due < today; const complete = T.stage === 'Done';
   const color = complete ? GREEN : col(T.course);
   const pace = paceOf(T, subs, today); const pc = paceStyle(pace.state);
-  const backLabel = ({ home: 'Home', today: 'Today', calendar: 'Calendar', all: 'All Tasks', progress: 'Progress', focus: 'Focus', settings: 'Settings', task: 'Calendar' } as Record<string, string>)[back];
+  const backLabel = ({ home: 'Home', today: 'Today', calendar: 'Calendar', progress: 'Progress', focus: 'Focus', settings: 'Settings', task: 'Calendar' } as Record<string, string>)[back];
   const hasLink = !!T.link && (T.source === 'Canvas' || T.source === 'Gradescope');
 
   const dropOn = (colId: string) => ({ onDragOver: (e: React.DragEvent) => e.preventDefault(), onDrop: (e: React.DragEvent) => { e.preventDefault(); const g = drag; drag = null; if (g && g.mode === 'card') st().setSubState(g.id, colId); } });

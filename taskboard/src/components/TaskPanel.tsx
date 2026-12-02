@@ -43,7 +43,7 @@ export default function TaskPanel() {
           {(od || sl || (t.dueChanged && !l.done)) && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {od && <div style={{ fontSize: 12.5, color: 'oklch(0.78 0.14 25)', background: 'oklch(0.66 0.19 25 / .1)', border: '1px solid oklch(0.66 0.19 25 / .3)', borderRadius: 8, padding: '9px 11px' }}><b>Overdue</b> · was due {relLower(t.due, today)}</div>}
-              {sl && <div style={{ fontSize: 12.5, color: 'oklch(0.85 0.12 75)', background: 'oklch(0.8 0.14 75 / .08)', border: '1px solid oklch(0.8 0.14 75 / .28)', borderRadius: 8, padding: '9px 11px' }}><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}><span><b>Slipped ×{t.slips}</b> · originally planned for {wmd(t.orig)}</span><button className="btn" onClick={() => st().unslip(t.id)} style={{ flexShrink: 0, padding: '3px 9px' }}>Unslip</button></div></div>}
+              {sl && <div style={{ fontSize: 12.5, color: 'oklch(0.85 0.12 75)', background: 'oklch(0.8 0.14 75 / .08)', border: '1px solid oklch(0.8 0.14 75 / .28)', borderRadius: 8, padding: '9px 11px' }}><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}><span><b>Slipped ×{t.slips}</b> · originally planned for {wmd(t.orig)}</span><span style={{ display: 'flex', gap: 6, flexShrink: 0 }}><button className="btn" title="Keep this day and clear the slip — for when the first date was a mistake" onClick={() => st().forgiveSlip(t.id)} style={{ padding: '3px 9px' }}>Not a slip</button><button className="btn" title={'Move back to ' + wmd(Math.max(today, t.orig))} onClick={() => st().unslip(t.id)} style={{ padding: '3px 9px' }}>Move back</button></span></div></div>}
               {t.dueChanged && !l.done && <div style={{ fontSize: 12.5, color: '#c9c9d1', background: '#1a1a1f', border: '1px solid #2e2e36', borderRadius: 8, padding: '9px 11px' }}><b>Due date changed upstream</b> · {t.dueChanged}</div>}
             </div>
           )}
@@ -70,6 +70,12 @@ export default function TaskPanel() {
             <div><div style={{ fontSize: 13.5, fontWeight: 500 }}>Exam</div><div style={{ fontSize: 12, color: '#8d8d97', marginTop: 2 }}>Pinned to the top of its day, in deep red</div></div>
             <Toggle on={t.exam} />
           </div>
+          {!t.multi && !t.exam && (
+            <div onClick={() => st().setIdeal(t.id)} className="hov" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#16161a', border: '1px solid #24242a', borderRadius: 10, padding: '12px 14px', cursor: 'pointer' }}>
+              <div><div style={{ fontSize: 13.5, fontWeight: 500 }}>Ideal</div><div style={{ fontSize: 12, color: '#8d8d97', marginTop: 2 }}>Nice to get done today, fine if not. Purple, never overdue or slipped</div></div>
+              <Toggle on={t.ideal} />
+            </div>
+          )}
           <div onClick={() => st().convertToMulti(t.id)} className="hov" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#16161a', border: '1px solid #24242a', borderRadius: 10, padding: '12px 14px', cursor: 'pointer' }}>
             <div><div style={{ fontSize: 13.5, fontWeight: 500 }}>Multi-day</div><div style={{ fontSize: 12, color: '#8d8d97', marginTop: 2 }}>Convert to a project with subtasks and stages</div></div>
             <Toggle on={false} />

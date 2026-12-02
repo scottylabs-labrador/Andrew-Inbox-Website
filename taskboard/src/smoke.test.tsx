@@ -18,7 +18,6 @@ import Home from './views/Home';
 import Today from './views/Today';
 import Focus from './views/Focus';
 import CalendarView from './views/Calendar';
-import AllTasks from './views/AllTasks';
 import Progress from './views/Progress';
 import SettingsView from './views/Settings';
 import Project from './views/Project';
@@ -32,7 +31,7 @@ const T0 = todayNum();
 let n = 0;
 const mk = (o: Partial<Task>): Task => ({
   id: 't' + ++n, title: 'Task ' + n, course: '15-122', source: 'Canvas', due: T0, dueTime: null, sched: T0, orig: T0, slips: 0, done: false, doneOn: null,
-  exam: false, multi: false, start: null, end: null, stage: 'Not started', cols: null, notes: '', remind: '6:00 PM (default)', externalId: null, link: null,
+  exam: false, ideal: false, slipLog: [], multi: false, start: null, end: null, stage: 'Not started', cols: null, notes: '', remind: '6:00 PM (default)', externalId: null, link: null,
   dueChanged: null, archived: false, deletedAt: null, log: ['Created'], createdAt: new Date(2026, 0, 1, 0, n).toISOString(), ...o,
 });
 const proj = mk({ id: 'proj', title: 'Term Project', multi: true, start: T0 - 1, end: T0 + 3, due: T0 + 3, sched: T0 - 1, stage: 'In progress', course: '67-262' });
@@ -59,7 +58,7 @@ beforeAll(() => {
 const text = () => document.body.textContent || '';
 
 describe('views render with real data', () => {
-  it('Home', () => { render(<Home />); expect(text()).toContain('Current streak'); expect(text()).toContain('tasks completed in the past year'); cleanup(); });
+  it('Home: today ring, par tiles, wall and score chart', () => { render(<Home />); const t = text(); expect(t).toContain('Par streak'); expect(t).toContain('tasks completed in the past year'); expect(t).toContain('Daily score'); expect(t).toContain('This week'); cleanup(); });
   it('Today: exams are a heads-up banner, not a task row; done item stays in place', () => {
     const { container } = render(<Today />);
     const t = container.textContent!;
@@ -77,16 +76,12 @@ describe('views render with real data', () => {
     act(() => { fireEvent.click(screen.getAllByLabelText('Mark done').at(-1)!); });
     expect(order()).toEqual(before); cleanup();
   });
-  it('Calendar week/day/month', () => {
+  it('Calendar week/N-days/month', () => {
     render(<CalendarView />); expect(text()).toContain('Term Project');
-    fireEvent.click(screen.getByText('Day')); expect(text()).toContain('SCHEDULED');
+    fireEvent.click(screen.getByText('3 Days')); fireEvent.click(screen.getByRole('option', { name: '5' })); expect(text()).toContain('5 Days');
     fireEvent.click(screen.getByText('Month')); expect(text()).toContain('MON'); cleanup();
   });
-  it('All Tasks list + table + filter', () => {
-    render(<AllTasks />); expect(text()).toContain('Overdue HW'); fireEvent.click(screen.getByText('Table')); expect(text()).toContain('TITLE');
-    fireEvent.change(screen.getByPlaceholderText('Search tasks…'), { target: { value: 'planned' } }); expect(text()).not.toContain('Overdue HW'); cleanup();
-  });
-  it('Progress', () => { render(<Progress />); expect(text()).toContain('overdue'); expect(text()).toContain('Most slipped'); cleanup(); });
+  it('Progress', () => { render(<Progress />); expect(text()).toContain('overdue'); expect(text()).toContain('Needs attention'); expect(text()).toContain('Overdue HW'); cleanup(); });
   it('Settings', () => { render(<SettingsView />); expect(text()).toContain('COURSES'); cleanup(); });
   it('Project board shows weighted progress (1 done + 1 in progress of 3 = 1.35/3)', () => {
     useStore.setState({ view: 'task', taskId: 'proj', back: 'calendar' }); render(<Project />);
@@ -110,6 +105,8 @@ describe('store actions', () => {
   it('moving a task forward increments slips; toggle awards xp', () => {
     const s = useStore.getState(); const t = s.tasks.find(x => x.title === 'Due today')!;
     s.moveTo(t.id, T0 + 1); const m = useStore.getState().tasks.find(x => x.id === t.id)!; expect(m.slips).toBe(1); expect(m.sched).toBe(T0 + 1);
+    expect(useStore.getState().toast?.action).toBe('Not a slip'); useStore.getState().undo();
+    const f = useStore.getState().tasks.find(x => x.id === t.id)!; expect(f.slips).toBe(0); expect(f.sched).toBe(T0 + 1); expect(f.orig).toBe(T0 + 1);
     const xp0 = useStore.getState().user.xp; useStore.getState().toggle(t.id); expect(useStore.getState().user.xp).toBe(xp0 + 10);
   });
   it('delete + undo restores task', () => {
@@ -232,10 +229,10 @@ describe('exam switch + today highlight', () => {
     const t = useStore.getState().tasks.find(x => x.title === 'Organic chem')!;
     expect(t.exam).toBe(true); expect(t.due).toBe(T0 + 1); cleanup();
   });
-  it('Calendar marks today with a TODAY badge in week, month and day views', () => {
+  it('Calendar marks today with a TODAY badge in week, month and N-day views', () => {
     render(<CalendarView />); expect(document.body.textContent).toContain('TODAY');
     fireEvent.click(screen.getByText('Month')); expect(document.body.textContent).toContain('TODAY');
-    fireEvent.click(screen.getByText('Day')); expect(document.body.textContent).toContain('TODAY'); cleanup();
+    fireEvent.click(screen.getByRole('button', { name: /^\d Days?/ })); fireEvent.click(screen.getByRole('option', { name: '1' })); expect(document.body.textContent).toContain('TODAY'); cleanup();
   });
 });
 

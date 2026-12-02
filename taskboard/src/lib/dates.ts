@@ -36,3 +36,11 @@ export const tm = (ms: number) => {
   return h + ':' + String(m).padStart(2, '0') + ' ' + ap;
 };
 export const fp = (x: number) => String(Math.round(x * 100) / 100);
+/** "just now" / "5 min ago" / "3 hours ago" / "2 days ago" */
+export const ago = (ms: number) => {
+  const m = Math.floor(ms / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + ' min ago';
+  const h = Math.floor(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  const d = Math.floor(h / 24); return d + (d === 1 ? ' day ago' : ' days ago');
+};

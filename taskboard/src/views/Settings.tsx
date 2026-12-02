@@ -15,8 +15,7 @@ const GROUPS: { title: string; items: [BoolKey, string, string][] }[] = [
     ['nudge', 'Overdue nudge', 'Next-morning email for anything past its due date'],
     ['quiet', 'Quiet hours', 'No emails 11 PM – 8 AM']] },
   { title: 'GAMIFICATION', items: [
-    ['streaks', 'Daily streak', 'Counts days you hit your daily goal or clear everything scheduled'],
-    ['xp', 'XP, levels & badges', 'Earn XP per task, bonuses for finishing early'],
+    ['streaks', 'Par streak', 'Counts days your daily score hits par. Rest days don’t break it; freezes cover a miss'],
     ['celebrate', 'Celebrations', 'Animation and recap when you clear the day']] },
 ];
 
@@ -103,10 +102,10 @@ export default function SettingsView() {
         </div>
       </section>
       <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div className="eyebrow">DAILY GOAL</div>
-        <div className="card" style={{ padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-          <div><div style={{ fontSize: 14, fontWeight: 500 }}>Tasks per day</div><div style={{ fontSize: 12, color: '#8d8d97', marginTop: 2 }}>Hit this (or clear the day) to keep your streak</div></div>
-          <Seg small items={[['3', '3'], ['5', '5'], ['8', '8']]} value={String(set.goal)} onChange={v => st().saveSettings({ goal: +v })} />
+        <div className="eyebrow">DAILY SCORE</div>
+        <div className="card" style={{ padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div><div style={{ fontSize: 14, fontWeight: 500 }}>Par</div><div style={{ fontSize: 12, color: '#8d8d97', marginTop: 2 }}>The share of each day’s plan you aim to finish. Slipped tasks count as not done.</div></div>
+          <Seg small items={[['60', '60%'], ['70', '70%'], ['80', '80%'], ['90', '90%'], ['100', '100%']]} value={String(set.par)} onChange={v => st().saveSettings({ par: +v })} />
         </div>
       </section>
       <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

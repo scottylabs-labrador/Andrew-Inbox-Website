@@ -12,7 +12,6 @@ import Home from './views/Home';
 import Today from './views/Today';
 import Focus from './views/Focus';
 import CalendarView from './views/Calendar';
-import AllTasks from './views/AllTasks';
 import Progress from './views/Progress';
 import SettingsView from './views/Settings';
 import Project from './views/Project';
@@ -80,7 +79,6 @@ export default function App() {
         {view === 'today' && <Today />}
         {view === 'focus' && <Focus />}
         {view === 'calendar' && <CalendarView />}
-        {view === 'all' && <AllTasks />}
         {view === 'progress' && <Progress />}
         {view === 'settings' && <SettingsView />}
         {view === 'task' && <Project />}

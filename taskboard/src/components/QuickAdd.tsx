@@ -13,14 +13,15 @@ export default function QuickAdd() {
   const [repeat, setRepeat] = useState('None'); const [days, setDays] = useState<number[]>([]); const [until, setUntil] = useState(true);
   const [added, setAdded] = useState<string[]>([]);
   const [dueDay, setDueDay] = useState<number | null>(null); const [dueTime, setDueTime] = useState<string | null | undefined>(undefined); const [dueOpen, setDueOpen] = useState(false);
-  const [exam, setExam] = useState(false);
+  const [ideal, setIdeal] = useState(false); const [lenDraft, setLenDraft] = useState<string | null>(null);
+  const [exam, setExam] = useState<boolean | null>(null); // null = auto-detect from the text; true/false = your explicit choice
   const [startDay, setStartDay] = useState<number | null>(null); const [startOpen, setStartOpen] = useState(false);
   const [course, setCourse] = useState<string | null>(null); // null = from the text, else Personal
   const courses = useStore(s => s.courses); const col = useCourseColor();
   const ref = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (q.open) { setText(''); setMulti(false); setRepeat('None'); setDays([]); setAdded([]); setCourse(null); setExam(false); setDueDay(null); setDueTime(undefined); setDueOpen(false); setStartDay(null); setStartOpen(false); setTimeout(() => ref.current?.focus(), 30); }
+    if (q.open) { setText(''); setMulti(false); setRepeat('None'); setDays([]); setAdded([]); { const f = useStore.getState().calFilter[0]; setCourse(f && f !== 'Personal' ? f : null); } setExam(null); setIdeal(false); setDueDay(null); setDueTime(undefined); setDueOpen(false); setStartDay(null); setStartOpen(false); setTimeout(() => ref.current?.focus(), 30); }
   }, [q.open]);
   if (!q.open) return null;
 
@@ -37,10 +38,13 @@ export default function QuickAdd() {
   if (effTime) chips.push(['Time', effTime]);
   chips.push(['Course', course || p.course || 'Personal']);
   if (repeat !== 'None' && !multi) chips.push(['Repeats', repeat]);
-  if (exam || p.exam) chips.push(['Flag', 'Exam']);
+  const isExam = exam ?? p.exam;
+  if (isExam) chips.push(['Flag', 'Exam']);
+  const isIdeal = ideal && !multi && !isExam;
+  if (isIdeal) chips.push(['Flag', 'Ideal']);
 
   const create = (list?: string[]) => {
-    const labels = useStore.getState().createTasks(list || [text], { multi, repeat: multi ? 'None' : repeat, days, until, day: q.day, course, dueDay: multi ? effDay : dueDay, startDay: multi ? effStart : null, time: dueTime, exam });
+    const labels = useStore.getState().createTasks(list || [text], { multi, repeat: multi ? 'None' : repeat, days, until, day: q.day, course, dueDay: multi ? effDay : dueDay, startDay: multi ? effStart : null, time: dueTime, exam: isExam, ideal: isIdeal });
     if (!labels.length) return;
     setAdded(a => [...a, ...labels]); setText('');
     setTimeout(() => ref.current?.focus(), 0);
@@ -81,7 +85,19 @@ export default function QuickAdd() {
           </>}
           <DateRow label={multi ? 'End (due)' : 'Due'} open={dueOpen} onToggle={() => { setDueOpen(o => !o); setStartOpen(false); }} text={relTo(effDay, today)} time={effTime} />
           {dueOpen && <DateTime day={effDay} time={effTime} today={today} onClose={() => setDueOpen(false)} onDay={d => { setDueDay(d); if (multi && d < effStart) setStartDay(d); }} onTime={setDueTime} />}
-          {multi && <div style={{ fontSize: 11.5, color: '#6d6d77' }}>{effDay - effStart + 1} day{effDay === effStart ? '' : 's'} · shows as a bar on the calendar, with subtasks and stages</div>}
+          {multi && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <span style={{ fontSize: 13, color: '#a9a9b3' }}>Days</span>
+            <input value={lenDraft ?? String(effDay - effStart + 1)} inputMode="numeric" aria-label="Number of days" className="inp mono"
+              onFocus={e => e.target.select()}
+              onChange={e => {
+                const s = e.target.value.replace(/\D/g, '').slice(0, 3); setLenDraft(s);
+                const n = parseInt(s, 10); if (n >= 1) { setDueDay(effStart + n - 1); setDueOpen(false); }
+              }}
+              onBlur={() => setLenDraft(null)}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); setLenDraft(null); create(); } }}
+              style={{ width: 64, padding: '5px 10px', fontSize: 13, borderRadius: 8, textAlign: 'center' }} />
+          </div>}
+          {multi && <div style={{ fontSize: 11.5, color: '#6d6d77' }}>{effDay - effStart + 1} day{effDay === effStart ? '' : 's'} · type a number or pick the end date · shows as a bar on the calendar, with subtasks and stages</div>}
         </div>
         <div style={{ padding: '12px 18px 0', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 13, color: '#a9a9b3', marginRight: 2 }}>Course</span>
@@ -110,10 +126,16 @@ export default function QuickAdd() {
               <Toggle on={until} />
             </div>
           )}
-          <div onClick={() => setExam(!exam)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}>
+          <div onClick={() => setExam(!isExam)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}>
             <div><div style={{ fontSize: 13, color: '#d8d8de' }}>Exam</div><div style={{ fontSize: 11.5, color: '#6d6d77', marginTop: 2 }}>Shown as a heads-up on Today, deep red on the calendar</div></div>
-            <Toggle on={exam || p.exam} />
+            <Toggle on={isExam} />
           </div>
+          {!multi && !isExam && (
+            <div onClick={() => setIdeal(!ideal)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}>
+              <div><div style={{ fontSize: 13, color: '#d8d8de' }}>Ideal</div><div style={{ fontSize: 11.5, color: '#6d6d77', marginTop: 2 }}>Nice to get done today, fine if not. Purple, never overdue or slipped</div></div>
+              <Toggle on={ideal} />
+            </div>
+          )}
         </div>
         <div style={{ borderTop: '1px solid #222228', padding: '12px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#111114', gap: 10 }}>
           <span style={{ fontSize: 11.5, color: '#6d6d77' }}>Enter adds it and stays open for the next one. Paste a list to add many at once.</span>
